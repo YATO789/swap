@@ -468,6 +468,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Write yesterday\'s diary to read it';
 
   @override
+  String get diarySectionLockedPastShort => 'Not written that day';
+
+  @override
+  String get diarySectionLockedTodayAction => 'Write to read';
+
+  @override
+  String get diarySectionLockedYesterdayAction => 'Write yesterday\'s to read';
+
+  @override
   String diarySectionLockedSemantics(
     String name,
     String time,

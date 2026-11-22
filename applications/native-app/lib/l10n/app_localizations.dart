@@ -830,6 +830,24 @@ abstract class AppLocalizations {
   /// **'昨日の日記を書くと読めます'**
   String get diarySectionLockedYesterday;
 
+  /// No description provided for @diarySectionLockedPastShort.
+  ///
+  /// In ja, this message translates to:
+  /// **'書いていない日なので読めません'**
+  String get diarySectionLockedPastShort;
+
+  /// No description provided for @diarySectionLockedTodayAction.
+  ///
+  /// In ja, this message translates to:
+  /// **'日記を書いて読む'**
+  String get diarySectionLockedTodayAction;
+
+  /// No description provided for @diarySectionLockedYesterdayAction.
+  ///
+  /// In ja, this message translates to:
+  /// **'昨日の日記を書いて読む'**
+  String get diarySectionLockedYesterdayAction;
+
   /// 読めない日記のカードの読み上げ。time は書いた時刻、title はタイトル（なければ「タイトルなし」）、hint は読めるようにする方法
   ///
   /// In ja, this message translates to:

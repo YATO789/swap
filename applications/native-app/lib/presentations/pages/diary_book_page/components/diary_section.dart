@@ -209,6 +209,12 @@ class _LockedDiaryCard extends StatelessWidget {
         : diary.date == today
         ? context.l10n.diarySectionLockedToday
         : context.l10n.diarySectionLockedYesterday;
+    // カードに出す、読めるようにする方法。写真で幅が狭くなっても1行に収まる長さにする。
+    final action = !canWrite
+        ? context.l10n.diarySectionLockedPastShort
+        : diary.date == today
+        ? context.l10n.diarySectionLockedTodayAction
+        : context.l10n.diarySectionLockedYesterdayAction;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: _cardGap),
@@ -248,19 +254,22 @@ class _LockedDiaryCard extends StatelessWidget {
                   const SizedBox(height: 6),
                   // タイトルは続きを読みたくなる予告として見せる。
                   _DiaryTitle(title: diary.title),
-                  // 本文の1行目の場所に、読めるようにする方法を出す。
+                  // 本文の1行目の場所に、読めるようにする方法を短く出す。
+                  // 写真で幅が狭くなっても切れないよう、説明と操作を1つの短い文にまとめる。
                   const SizedBox(height: 6),
                   Row(
                     children: [
+                      // 鍵は上の細い輪より下の四角が目立つので、16 だと文字より下に下がって見える。
+                      // 文字（13）と高さが揃って見える 14 にする。
                       Icon(
                         Icons.lock_outline,
-                        size: 16,
+                        size: 14,
                         color: colors.textSecondary,
                       ),
                       const SizedBox(width: 6),
-                      Expanded(
+                      Flexible(
                         child: Text(
-                          hint,
+                          action,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -269,16 +278,12 @@ class _LockedDiaryCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if (canWrite) ...[
-                        Text(
-                          context.l10n.commonWriteDiary,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                          ),
+                      if (canWrite)
+                        Icon(
+                          Icons.chevron_right,
+                          size: 16,
+                          color: colors.textSecondary,
                         ),
-                        const Icon(Icons.chevron_right, size: 16),
-                      ],
                     ],
                   ),
                 ],

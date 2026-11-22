@@ -344,6 +344,9 @@
   "diarySectionLockedPast": "この日に日記を書いていないので読めません",
   "diarySectionLockedToday": "今日の日記を書くと読めます",
   "diarySectionLockedYesterday": "昨日の日記を書くと読めます",
+  "diarySectionLockedPastShort": "書いていない日なので読めません",
+  "diarySectionLockedTodayAction": "日記を書いて読む",
+  "diarySectionLockedYesterdayAction": "昨日の日記を書いて読む",
   "diarySectionLockedSemantics": "{name}の日記（{time}）。{title}。本文はまだ読めません。{hint}",
   "@diarySectionLockedSemantics": {
     "placeholders": {

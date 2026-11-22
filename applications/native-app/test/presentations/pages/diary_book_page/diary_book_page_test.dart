@@ -150,7 +150,7 @@ void main() {
     );
 
     expect(find.text('今日はゼミの発表だった'), findsOneWidget);
-    expect(find.text('今日の日記を書くと読めます'), findsOneWidget);
+    expect(find.text('日記を書いて読む'), findsOneWidget);
     expect(find.text('図書館で勉強中'), findsOneWidget);
   });
 

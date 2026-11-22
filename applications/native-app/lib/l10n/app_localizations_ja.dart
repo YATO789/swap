@@ -432,6 +432,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diarySectionLockedYesterday => '昨日の日記を書くと読めます';
 
   @override
+  String get diarySectionLockedPastShort => '書いていない日なので読めません';
+
+  @override
+  String get diarySectionLockedTodayAction => '日記を書いて読む';
+
+  @override
+  String get diarySectionLockedYesterdayAction => '昨日の日記を書いて読む';
+
+  @override
   String diarySectionLockedSemantics(
     String name,
     String time,
