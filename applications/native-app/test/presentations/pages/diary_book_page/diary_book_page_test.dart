@@ -120,7 +120,7 @@ void main() {
     expect(find.byTooltip('日付を選ぶ'), findsOneWidget);
   });
 
-  testWidgets('その日の日記と記録が出て、読めない日記は伏せてある', (tester) async {
+  testWidgets('その日の日記と記録が出る', (tester) async {
     await _openDiaryBook(
       tester,
       diaries: [
@@ -129,6 +129,7 @@ void main() {
           authorId: 'mio',
           date: today,
           writtenAt: DateTime.now(),
+          body: '美緒の日記',
         ),
         Diary(
           id: 'd2',
@@ -150,7 +151,7 @@ void main() {
     );
 
     expect(find.text('今日はゼミの発表だった'), findsOneWidget);
-    expect(find.text('日記を書いて読む'), findsOneWidget);
+    expect(find.text('美緒の日記'), findsOneWidget);
     expect(find.text('図書館で勉強中'), findsOneWidget);
   });
 

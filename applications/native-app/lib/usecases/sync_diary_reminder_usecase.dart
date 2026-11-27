@@ -51,7 +51,13 @@ class SyncDiaryReminderUseCase {
     final wroteToday = await _wroteOn(today);
     final times = [
       for (var i = wroteToday ? 1 : 0; i < days; i++)
-        _reminderTimeOf(DateTime(today.year, today.month, today.day + i), time),
+        DateTime(
+          today.year,
+          today.month,
+          today.day + i,
+          time.hour,
+          time.minute,
+        ),
     ].where((at) => at.isAfter(now)).toList();
     await _reminderRepository.replace(times, body: body);
   }
@@ -64,12 +70,5 @@ class SyncDiaryReminderUseCase {
       debugPrint('今日の日記があるか確かめられませんでした: $e\n$stackTrace');
       return false;
     }
-  }
-
-  /// [date] の日記のリマインダーを出す時刻。
-  /// 日付は朝4時に切り替わるので、それより前の時刻は暦の上では翌日になる。
-  DateTime _reminderTimeOf(DateTime date, TimeOfDay time) {
-    final day = time.hour < diaryDayStartHour ? date.day + 1 : date.day;
-    return DateTime(date.year, date.month, day, time.hour, time.minute);
   }
 }

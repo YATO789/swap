@@ -34,7 +34,7 @@ class DiaryBookPage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.appColors;
-    // 開いたまま朝4時を過ぎても今日が変わるよう、読み直したときとアプリに戻ったときに今日を確かめ直す。
+    // 開いたまま0時を過ぎても今日が変わるよう、読み直したときとアプリに戻ったときに今日を確かめ直す。
     final todayState = useState(diaryToday());
     final today = todayState.value;
     void catchUpToday() {
@@ -269,7 +269,6 @@ class DiaryBookPage extends HookConsumerWidget {
           myId: myId,
           onRefresh: refresh,
           onOpenDiary: openDiary,
-          onWriteDiary: writeDiary,
           onLongPressMyDiary: showMyDiaryActions,
           onDeletePost: confirmDeletePost,
           onReact: react,
@@ -297,7 +296,6 @@ class _DayTimeline extends ConsumerWidget {
     required this.myId,
     required this.onRefresh,
     required this.onOpenDiary,
-    required this.onWriteDiary,
     required this.onLongPressMyDiary,
     required this.onDeletePost,
     required this.onReact,
@@ -309,7 +307,6 @@ class _DayTimeline extends ConsumerWidget {
   final String? myId;
   final Future<void> Function() onRefresh;
   final ValueChanged<Diary> onOpenDiary;
-  final ValueChanged<Diary> onWriteDiary;
   final ValueChanged<Diary> onLongPressMyDiary;
   final ValueChanged<TimelinePost> onDeletePost;
   final void Function(TimelinePost post, String emoji) onReact;
@@ -334,7 +331,6 @@ class _DayTimeline extends ConsumerWidget {
         posts: value.posts,
         onRefresh: onRefresh,
         onOpenDiary: onOpenDiary,
-        onWriteDiary: onWriteDiary,
         onLongPressMyDiary: onLongPressMyDiary,
         onDeletePost: onDeletePost,
         onReact: onReact,

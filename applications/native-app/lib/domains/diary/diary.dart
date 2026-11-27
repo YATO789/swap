@@ -4,7 +4,7 @@ import '../reaction/reaction.dart';
 
 part '_generated/diary.freezed.dart';
 
-/// 1日の締めくくりに書く日記。日記帳と [date]（朝4時区切り）ごとに1人1つだけ。
+/// 1日の締めくくりに書く日記。日記帳と [date] ごとに1人1つだけ。
 @freezed
 abstract class Diary with _$Diary {
   const Diary._();
@@ -12,33 +12,14 @@ abstract class Diary with _$Diary {
   const factory Diary({
     required String id,
     required String authorId,
-
-    /// どの日の日記か（年月日のみ）。朝4時区切りなので、深夜に書いたものは前日になる。
     required DateTime date,
-
-    /// 実際に書いた時刻。端末の時計ではなくサーバーの時刻。
     required DateTime writtenAt,
-
-    /// 空ならタイトルなし。まだ読めない日記でも見える。
     @Default('') String title,
-
-    /// 本文。まだ読めない日記（自分がその日に書いていない）なら null。
-    String? body,
-
-    /// 付けた写真の、保存先の中のパス。写真がなければ null。
-    /// 同じ内容で複数の日記帳に書いた日記は、同じ写真を指す。端末のキャッシュのキーにも使う。
+    @Default('') String body,
     String? photoPath,
-
-    /// 付けた写真を見るための URL。1時間ほどで切れる。
-    /// 写真があっても、URL をもらえなかったときは null。
     String? photoUrl,
-
-    /// 付いた絵文字のリアクション。付けた順。1人1つ。
     @Default([]) List<Reaction> reactions,
   }) = _Diary;
-
-  /// 本文が伏せてあるか。他の人の日記は、自分も同じ日記帳にその日の日記を書くと読める。
-  bool get isLocked => body == null;
 
   /// [userId] の人が付けた絵文字。付けていなければ null。
   String? reactionOf(String? userId) {
@@ -56,23 +37,20 @@ abstract class Diary with _$Diary {
 const maxDiaryTitleLength = 40;
 const maxDiaryBodyLength = 1000;
 
-/// 日記の日付が切り替わる時刻。これより前に書いたものは前日の日記として扱う。
-const diaryDayStartHour = 4;
-
-/// [time] がどの日の日記に当たるか（年月日のみ）を返す。
+/// [time] がどの日の日記に当たるか（年月日のみ）を返す。端末の暦の日付そのまま。
 DateTime diaryDateOf(DateTime time) {
-  final shifted = time.subtract(const Duration(hours: diaryDayStartHour));
-  return DateTime(shifted.year, shifted.month, shifted.day);
+  return DateTime(time.year, time.month, time.day);
 }
 
-/// 今の日記の日付（朝4時区切り）。呼ぶたびに今の時刻から計算する。
+/// 今の日記の日付。呼ぶたびに今の時刻から計算する。
 DateTime diaryToday() {
   return diaryDateOf(DateTime.now());
 }
 
-/// 日記の [date] が始まる時刻（その日の朝4時）。
-DateTime diaryDayStartOf(DateTime date) =>
-    DateTime(date.year, date.month, date.day, diaryDayStartHour);
+/// 日記の [date] が始まる時刻（その日の0時）。
+DateTime diaryDayStartOf(DateTime date) {
+  return DateTime(date.year, date.month, date.day);
+}
 
 /// 自分の日記を書いたり直したりできる日か。書き忘れや夜更かしに備えて昨日まで。
 bool isEditableDiaryDate(DateTime date, {required DateTime today}) {

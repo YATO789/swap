@@ -31,7 +31,6 @@ class TimelineView extends HookWidget {
     required this.posts,
     required this.onRefresh,
     required this.onOpenDiary,
-    required this.onWriteDiary,
     required this.onLongPressMyDiary,
     required this.onDeletePost,
     required this.onReact,
@@ -54,7 +53,6 @@ class TimelineView extends HookWidget {
   /// 引っ張って読み直したとき。
   final Future<void> Function() onRefresh;
   final ValueChanged<Diary> onOpenDiary;
-  final ValueChanged<Diary> onWriteDiary;
 
   /// 自分の日記を長押ししたとき。
   final ValueChanged<Diary> onLongPressMyDiary;
@@ -67,7 +65,7 @@ class TimelineView extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 今日のページかを決める現在時刻。日付は朝4時の正時に変わるので、正時ごとに更新する。
+    // 今日のページかを決める現在時刻。日付は0時に変わるので、正時ごとに更新する。
     final now = useState(DateTime.now());
     useEffect(() {
       Timer? timer;
@@ -120,7 +118,6 @@ class TimelineView extends HookWidget {
                 nameOf: nameOf,
                 avatarUrlOf: avatarUrlOf,
                 onOpen: onOpenDiary,
-                onWrite: onWriteDiary,
                 onLongPressMine: onLongPressMyDiary,
               ),
             ),
@@ -161,7 +158,6 @@ class TimelineView extends HookWidget {
 typedef _TimelineHour = ({int hour, List<TimelinePost> posts});
 
 /// 古い順の記録を、時間帯ごとにまとめる。時間帯も古い順。
-/// 日記の日付は朝4時区切りなので、0時台は23時台の後に来る。
 List<_TimelineHour> _groupByHour(List<TimelinePost> posts) {
   final byHour = <int, List<TimelinePost>>{};
   for (final post in posts) {

@@ -372,16 +372,9 @@ class FakeDiaryRepository implements DiaryRepository {
 
   @override
   Future<List<Diary>> fetchOn(String diaryBookId, DateTime date) async {
-    final onDate = [
+    return [
       for (final diary in diaries[diaryBookId] ?? const <Diary>[])
         if (diary.date == date) diary,
-    ];
-    final wroteToday = onDate.any((diary) => diary.authorId == 'me');
-    return [
-      for (final diary in onDate)
-        diary.authorId == 'me' || wroteToday
-            ? diary
-            : diary.copyWith(body: null),
     ];
   }
 

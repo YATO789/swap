@@ -14,13 +14,13 @@ abstract class DiaryResponse with _$DiaryResponse {
     required DateTime date,
     @LocalDateTimeConverter() required DateTime writtenAt,
 
-    /// 空ならタイトルなし。まだ読めない日記でも返る。
+    /// 空ならタイトルなし。
     required String title,
 
     /// 写真の R2 の中のパス。写真がなければ null。
     String? photoPath,
 
-    /// diary_id が主キーなので1対1になる。RLS で読めなければ null。
+    /// diary_id が主キーなので1対1になる。本文の行がなければ null。
     @JsonKey(name: 'diary_contents') DiaryContentResponse? content,
 
     /// 付いたリアクション。

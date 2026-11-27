@@ -16,7 +16,7 @@ const double _cardGap = 10;
 
 /// タイムラインの上に出す、その日の日記のまとまり。
 /// 自分の日記を先頭に、メンバーの日記を書いた時刻の新しい順に並べる。
-/// 日記を書く入口は下の書き込みバーのペンと、伏せてある日記のカードにある。
+/// 日記を書く入口は下の書き込みバーのペンにある。
 class DiarySection extends StatelessWidget {
   const DiarySection({
     super.key,
@@ -25,7 +25,6 @@ class DiarySection extends StatelessWidget {
     required this.nameOf,
     required this.avatarUrlOf,
     required this.onOpen,
-    required this.onWrite,
     required this.onLongPressMine,
   });
 
@@ -39,11 +38,8 @@ class DiarySection extends StatelessWidget {
   /// 書いた人のアイコンの色。
   final String? Function(String userId) avatarUrlOf;
 
-  /// 読める日記を押したとき。
+  /// 日記を押したとき。
   final ValueChanged<Diary> onOpen;
-
-  /// 伏せてある日記を押したとき。その日の自分の日記を書く。
-  final ValueChanged<Diary> onWrite;
 
   /// 自分の日記を長押ししたとき。編集や削除のメニューを出す。
   final ValueChanged<Diary> onLongPressMine;
@@ -52,7 +48,6 @@ class DiarySection extends StatelessWidget {
   Widget build(BuildContext context) {
     final mine = diaries.where((diary) => diary.authorId == myId).firstOrNull;
     final others = diaries.where((diary) => diary.authorId != myId);
-    final today = diaryToday();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -69,27 +64,15 @@ class DiarySection extends StatelessWidget {
             onLongPress: () => onLongPressMine(mine),
           ),
         for (final diary in others)
-          diary.isLocked
-              ? _LockedDiaryCard(
-                  diary: diary,
-                  name: nameOf(diary.authorId),
-                  avatarUrl: avatarUrlOf(diary.authorId),
-                  today: today,
-                  // この日記帳に書けば読めるようになるので、そのまま日記を開く。
-                  // 書けない古い日はもう読めないので、何もしない。
-                  onTap: isEditableDiaryDate(diary.date, today: today)
-                      ? () => onWrite(diary)
-                      : null,
-                )
-              : _DiaryCard(
-                  diary: diary,
-                  name: nameOf(diary.authorId),
-                  avatarUrl: avatarUrlOf(diary.authorId),
-                  myId: myId,
-                  nameOf: nameOf,
-                  avatarUrlOf: avatarUrlOf,
-                  onTap: () => onOpen(diary),
-                ),
+          _DiaryCard(
+            diary: diary,
+            name: nameOf(diary.authorId),
+            avatarUrl: avatarUrlOf(diary.authorId),
+            myId: myId,
+            nameOf: nameOf,
+            avatarUrlOf: avatarUrlOf,
+            onTap: () => onOpen(diary),
+          ),
       ],
     );
   }
@@ -121,7 +104,7 @@ class _DiaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final body = diary.body ?? '';
+    final body = diary.body;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: _cardGap),
@@ -174,120 +157,6 @@ class _DiaryCard extends StatelessWidget {
                   ),
                 ],
               ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// まだ読めない日記。誰の日記かとタイトルだけを出し、本文は伏せる。
-/// タップすると、読めるようにするための日記の画面を開く。
-/// [onTap] が null なら、その日の日記はもう書けないので読めないことだけを伝える。
-class _LockedDiaryCard extends StatelessWidget {
-  const _LockedDiaryCard({
-    required this.diary,
-    required this.name,
-    required this.avatarUrl,
-    required this.today,
-    required this.onTap,
-  });
-
-  final Diary diary;
-  final String name;
-  final String? avatarUrl;
-  final DateTime today;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final canWrite = onTap != null;
-    final hint = !canWrite
-        ? context.l10n.diarySectionLockedPast
-        : diary.date == today
-        ? context.l10n.diarySectionLockedToday
-        : context.l10n.diarySectionLockedYesterday;
-    // カードに出す、読めるようにする方法。写真で幅が狭くなっても1行に収まる長さにする。
-    final action = !canWrite
-        ? context.l10n.diarySectionLockedPastShort
-        : diary.date == today
-        ? context.l10n.diarySectionLockedTodayAction
-        : context.l10n.diarySectionLockedYesterdayAction;
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: _cardGap),
-      child: Semantics(
-        button: canWrite,
-        label: context.l10n.diarySectionLockedSemantics(
-          name,
-          formatTime(diary.writtenAt),
-          diary.title.isNotEmpty
-              ? diary.title
-              : context.l10n.diarySectionUntitled,
-          hint,
-        ),
-        excludeSemantics: true,
-        child: Material(
-          color: colors.surface,
-          shape: RoundedRectangleBorder(
-            side: BorderSide(color: colors.border),
-            borderRadius: BorderRadius.circular(16),
-          ),
-          // 右端に敷いた写真の角を、カードの丸みで切り取る。
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(16),
-            // 写真はタイトルと同じくメンバー全員に見せるので、伏せてある日記でも出す。
-            child: _CardBody(
-              diary: diary,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _CardHeader(
-                    name: name,
-                    avatarUrl: avatarUrl,
-                    writtenAt: diary.writtenAt,
-                  ),
-                  const SizedBox(height: 6),
-                  // タイトルは続きを読みたくなる予告として見せる。
-                  _DiaryTitle(title: diary.title),
-                  // 本文の1行目の場所に、読めるようにする方法を短く出す。
-                  // 写真で幅が狭くなっても切れないよう、説明と操作を1つの短い文にまとめる。
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      // 鍵は上の細い輪より下の四角が目立つので、16 だと文字より下に下がって見える。
-                      // 文字（13）と高さが揃って見える 14 にする。
-                      Icon(
-                        Icons.lock_outline,
-                        size: 14,
-                        color: colors.textSecondary,
-                      ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          action,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: colors.textSecondary,
-                          ),
-                        ),
-                      ),
-                      if (canWrite)
-                        Icon(
-                          Icons.chevron_right,
-                          size: 16,
-                          color: colors.textSecondary,
-                        ),
-                    ],
-                  ),
-                ],
-              ),
             ),
           ),
         ),

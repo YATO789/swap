@@ -423,34 +423,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diarySectionUntitled => 'タイトルなし';
 
   @override
-  String get diarySectionLockedPast => 'この日に日記を書いていないので読めません';
-
-  @override
-  String get diarySectionLockedToday => '今日の日記を書くと読めます';
-
-  @override
-  String get diarySectionLockedYesterday => '昨日の日記を書くと読めます';
-
-  @override
-  String get diarySectionLockedPastShort => '書いていない日なので読めません';
-
-  @override
-  String get diarySectionLockedTodayAction => '日記を書いて読む';
-
-  @override
-  String get diarySectionLockedYesterdayAction => '昨日の日記を書いて読む';
-
-  @override
-  String diarySectionLockedSemantics(
-    String name,
-    String time,
-    String title,
-    String hint,
-  ) {
-    return '$nameの日記（$time）。$title。本文はまだ読めません。$hint';
-  }
-
-  @override
   String get calendarPreviousMonth => '前の月';
 
   @override
@@ -768,17 +740,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsDiarySection => '日記';
-
-  @override
-  String get settingsDayStart => '日付の切り替わり';
-
-  @override
-  String get settingsDayStartDescription => 'これより前に書いた記録や日記は前日の分になります';
-
-  @override
-  String settingsDayStartValue(int hour) {
-    return '朝$hour:00';
-  }
 
   @override
   String get settingsOtherSection => 'その他';

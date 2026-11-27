@@ -16,7 +16,7 @@ class DiaryDatasource {
   final SupabaseClient _client;
 
   /// [diaryBookId] の日記帳に書かれた [date] の日記を、書いた時刻の新しい順に返す。
-  /// タイトルは常に返る。本文（diary_contents）は RLS で読めるものだけが返り、読めない日記は本文が null になる。
+  /// 本文（diary_contents）も一緒に返る。
   Future<List<DiaryResponse>> fetchOn(String diaryBookId, DateTime date) async {
     final rows = await _client
         .from('diaries')

@@ -4,7 +4,6 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../domains/diary/diary.dart';
 import '../../../domains/notification/notification_permission.dart';
 import '../../providers/settings_notifier.dart';
 import '../../../l10n/l10n.dart';
@@ -150,11 +149,6 @@ class MyPage extends HookConsumerWidget {
             onChanged: settingsNotifier.savePostHintVisible,
           ),
           _SectionHeader(l10n.settingsDiarySection),
-          _InfoTile(
-            title: l10n.settingsDayStart,
-            subtitle: l10n.settingsDayStartDescription,
-            value: l10n.settingsDayStartValue(diaryDayStartHour),
-          ),
           SwitchListTile(
             contentPadding: _tilePadding,
             title: Text(l10n.settingsDiaryReminder, style: _titleStyle),
@@ -301,11 +295,10 @@ class _LinkTile extends StatelessWidget {
 }
 
 class _InfoTile extends StatelessWidget {
-  const _InfoTile({required this.title, required this.value, this.subtitle});
+  const _InfoTile({required this.title, required this.value});
 
   final String title;
   final String value;
-  final String? subtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -314,12 +307,6 @@ class _InfoTile extends StatelessWidget {
     return ListTile(
       contentPadding: _tilePadding,
       title: Text(title, style: _titleStyle),
-      subtitle: subtitle == null
-          ? null
-          : Text(
-              subtitle!,
-              style: TextStyle(fontSize: 12, color: colors.textSecondary),
-            ),
       trailing: Text(
         value,
         style: TextStyle(fontSize: 15, color: colors.textSecondary),

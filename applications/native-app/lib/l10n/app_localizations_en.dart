@@ -457,36 +457,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diarySectionUntitled => 'Untitled';
 
   @override
-  String get diarySectionLockedPast =>
-      'You can\'t read this because you didn\'t write a diary that day';
-
-  @override
-  String get diarySectionLockedToday => 'Write today\'s diary to read it';
-
-  @override
-  String get diarySectionLockedYesterday =>
-      'Write yesterday\'s diary to read it';
-
-  @override
-  String get diarySectionLockedPastShort => 'Not written that day';
-
-  @override
-  String get diarySectionLockedTodayAction => 'Write to read';
-
-  @override
-  String get diarySectionLockedYesterdayAction => 'Write yesterday\'s to read';
-
-  @override
-  String diarySectionLockedSemantics(
-    String name,
-    String time,
-    String title,
-    String hint,
-  ) {
-    return '$name\'s diary ($time). $title. You can\'t read the body yet. $hint';
-  }
-
-  @override
   String get calendarPreviousMonth => 'Previous month';
 
   @override
@@ -855,18 +825,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDiarySection => 'Diary';
-
-  @override
-  String get settingsDayStart => 'New day starts at';
-
-  @override
-  String get settingsDayStartDescription =>
-      'Posts and diary entries written before this count toward the previous day';
-
-  @override
-  String settingsDayStartValue(int hour) {
-    return '$hour:00 AM';
-  }
 
   @override
   String get settingsOtherSection => 'Other';

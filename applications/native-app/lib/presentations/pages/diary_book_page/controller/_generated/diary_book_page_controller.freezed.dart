@@ -17,7 +17,7 @@ mixin _$DiaryBookPageState implements DiagnosticableTreeMixin {
 
 /// 日記帳に参加している人。参加した順。
  List<DiaryBookMember> get members;/// その日の日記。書いた時刻の新しい順。
- List<Diary> get diaries;/// その日（朝4時区切り）の記録。古い順。
+ List<Diary> get diaries;/// その日の記録。古い順。
  List<TimelinePost> get posts;
 /// Create a copy of DiaryBookPageState
 /// with the given fields replaced by the non-null parameter values.
@@ -245,9 +245,9 @@ class _DiaryBookPageState with DiagnosticableTreeMixin implements DiaryBookPageS
   return EqualUnmodifiableListView(_diaries);
 }
 
-/// その日（朝4時区切り）の記録。古い順。
+/// その日の記録。古い順。
  final  List<TimelinePost> _posts;
-/// その日（朝4時区切り）の記録。古い順。
+/// その日の記録。古い順。
 @override List<TimelinePost> get posts {
   if (_posts is EqualUnmodifiableListView) return _posts;
   // ignore: implicit_dynamic_type

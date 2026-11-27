@@ -26,7 +26,7 @@ abstract class DiaryBookPageState with _$DiaryBookPageState {
     /// その日の日記。書いた時刻の新しい順。
     required List<Diary> diaries,
 
-    /// その日（朝4時区切り）の記録。古い順。
+    /// その日の記録。古い順。
     required List<TimelinePost> posts,
   }) = _DiaryBookPageState;
 }

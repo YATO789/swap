@@ -76,7 +76,7 @@ flowchart TD
 
 | レイヤー | 役割 | 例 |
 |---|---|---|
-| `domains` | 外部に依存しないモデルと業務ルール。freezed で不変にしています | `Diary.isLocked`、`diaryDateOf()`（朝4時で日付を区切る） |
+| `domains` | 外部に依存しないモデルと業務ルール。freezed で不変にしています | `Diary.reactedBy()`、`isEditableDiaryDate()`（今日と昨日だけ書ける） |
 | `infrastructures/datasources` | 外部サービスとの通信だけを受け持ち、API の形のまま（`*Response`）返します | `DiaryBookDatasource`、`ItunesDatasource` |
 | `infrastructures/repositories` | Datasource の結果をドメインモデルに変えます。画面は API の形を知りません | `DiaryBookRepository` |
 | `usecases` | 複数の Repository をまたぐ処理や、判断を含む処理だけを置きます | `UpdateDiaryBookCoverUseCase`（変わった項目だけを送る） |
@@ -151,7 +151,7 @@ pages/diary_book_page/
 絵文字・文字・らくがきを JSON にバージョン（`v`）付きで保存しています。古いアプリが新しい形式の飾りを壊さないようにしています。保存するときは**変わった項目だけ**を送るので、ほかのメンバーが同時に表紙の色を変えても上書きしません（`UpdateDiaryBookCoverUseCase`）。詳しくは [`docs/cover_decoration.md`](docs/cover_decoration.md) にあります。
 
 ### 「1日」の区切り
-夜更かしして書いた日記が翌日扱いにならないよう、日付は**朝4時**で区切っています（`diaryDateOf()`）。サーバーは端末のタイムゾーンを知らないため、編集できる日付は UTC の前後に余裕を持たせて判定しています。
+日記と記録の日付は、端末の暦の日付（0時区切り）で決めています（`diaryDateOf()`）。書き忘れに備えて、日記は昨日の分まで書いたり直したりできます。サーバーは端末のタイムゾーンを知らないため、編集できる日付は UTC の前後に余裕を持たせて判定しています。
 
 ### ストレージを節約するプロフィール画像
 画像は長い辺 256px・JPEG 品質 75 に縮めて、1人 10〜30KB に抑えています。上書きせず毎回ファイル名を変えるので、CDN のキャッシュを1年にしても古い画像が残りません。詳しくは [`docs/profile_image.md`](docs/profile_image.md) にあります。

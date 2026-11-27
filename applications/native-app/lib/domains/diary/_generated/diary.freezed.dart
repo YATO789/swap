@@ -15,16 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Diary {
 
- String get id; String get authorId;/// どの日の日記か（年月日のみ）。朝4時区切りなので、深夜に書いたものは前日になる。
- DateTime get date;/// 実際に書いた時刻。端末の時計ではなくサーバーの時刻。
- DateTime get writtenAt;/// 空ならタイトルなし。まだ読めない日記でも見える。
- String get title;/// 本文。まだ読めない日記（自分がその日に書いていない）なら null。
- String? get body;/// 付けた写真の、保存先の中のパス。写真がなければ null。
-/// 同じ内容で複数の日記帳に書いた日記は、同じ写真を指す。端末のキャッシュのキーにも使う。
- String? get photoPath;/// 付けた写真を見るための URL。1時間ほどで切れる。
-/// 写真があっても、URL をもらえなかったときは null。
- String? get photoUrl;/// 付いた絵文字のリアクション。付けた順。1人1つ。
- List<Reaction> get reactions;
+ String get id; String get authorId; DateTime get date; DateTime get writtenAt; String get title; String get body; String? get photoPath; String? get photoUrl; List<Reaction> get reactions;
 /// Create a copy of Diary
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -60,7 +51,7 @@ abstract mixin class $DiaryCopyWith<$Res>  {
   factory $DiaryCopyWith(Diary value, $Res Function(Diary) _then) = _$DiaryCopyWithImpl;
 @useResult
 $Res call({
- String id, String authorId, DateTime date, DateTime writtenAt, String title, String? body, String? photoPath, String? photoUrl, List<Reaction> reactions
+ String id, String authorId, DateTime date, DateTime writtenAt, String title, String body, String? photoPath, String? photoUrl, List<Reaction> reactions
 });
 
 
@@ -77,15 +68,15 @@ class _$DiaryCopyWithImpl<$Res>
 
 /// Create a copy of Diary
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? authorId = null,Object? date = null,Object? writtenAt = null,Object? title = null,Object? body = freezed,Object? photoPath = freezed,Object? photoUrl = freezed,Object? reactions = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? authorId = null,Object? date = null,Object? writtenAt = null,Object? title = null,Object? body = null,Object? photoPath = freezed,Object? photoUrl = freezed,Object? reactions = null,}) {
   return _then(Diary(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,authorId: null == authorId ? _self.authorId : authorId // ignore: cast_nullable_to_non_nullable
 as String,date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
 as DateTime,writtenAt: null == writtenAt ? _self.writtenAt : writtenAt // ignore: cast_nullable_to_non_nullable
 as DateTime,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
-as String,body: freezed == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
-as String?,photoPath: freezed == photoPath ? _self.photoPath : photoPath // ignore: cast_nullable_to_non_nullable
+as String,body: null == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
+as String,photoPath: freezed == photoPath ? _self.photoPath : photoPath // ignore: cast_nullable_to_non_nullable
 as String?,photoUrl: freezed == photoUrl ? _self.photoUrl : photoUrl // ignore: cast_nullable_to_non_nullable
 as String?,reactions: null == reactions ? _self.reactions : reactions // ignore: cast_nullable_to_non_nullable
 as List<Reaction>,
@@ -173,7 +164,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String authorId,  DateTime date,  DateTime writtenAt,  String title,  String? body,  String? photoPath,  String? photoUrl,  List<Reaction> reactions)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String authorId,  DateTime date,  DateTime writtenAt,  String title,  String body,  String? photoPath,  String? photoUrl,  List<Reaction> reactions)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Diary() when $default != null:
 return $default(_that.id,_that.authorId,_that.date,_that.writtenAt,_that.title,_that.body,_that.photoPath,_that.photoUrl,_that.reactions);case _:
@@ -194,7 +185,7 @@ return $default(_that.id,_that.authorId,_that.date,_that.writtenAt,_that.title,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String authorId,  DateTime date,  DateTime writtenAt,  String title,  String? body,  String? photoPath,  String? photoUrl,  List<Reaction> reactions)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String authorId,  DateTime date,  DateTime writtenAt,  String title,  String body,  String? photoPath,  String? photoUrl,  List<Reaction> reactions)  $default,) {final _that = this;
 switch (_that) {
 case _Diary():
 return $default(_that.id,_that.authorId,_that.date,_that.writtenAt,_that.title,_that.body,_that.photoPath,_that.photoUrl,_that.reactions);case _:
@@ -214,7 +205,7 @@ return $default(_that.id,_that.authorId,_that.date,_that.writtenAt,_that.title,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String authorId,  DateTime date,  DateTime writtenAt,  String title,  String? body,  String? photoPath,  String? photoUrl,  List<Reaction> reactions)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String authorId,  DateTime date,  DateTime writtenAt,  String title,  String body,  String? photoPath,  String? photoUrl,  List<Reaction> reactions)?  $default,) {final _that = this;
 switch (_that) {
 case _Diary() when $default != null:
 return $default(_that.id,_that.authorId,_that.date,_that.writtenAt,_that.title,_that.body,_that.photoPath,_that.photoUrl,_that.reactions);case _:
@@ -229,28 +220,18 @@ return $default(_that.id,_that.authorId,_that.date,_that.writtenAt,_that.title,_
 
 
 class _Diary extends Diary {
-  const _Diary({required this.id, required this.authorId, required this.date, required this.writtenAt, this.title = '', this.body, this.photoPath, this.photoUrl,  List<Reaction> reactions = const []}): _reactions = reactions,super._();
+  const _Diary({required this.id, required this.authorId, required this.date, required this.writtenAt, this.title = '', this.body = '', this.photoPath, this.photoUrl,  List<Reaction> reactions = const []}): _reactions = reactions,super._();
   
 
 @override final  String id;
 @override final  String authorId;
-/// どの日の日記か（年月日のみ）。朝4時区切りなので、深夜に書いたものは前日になる。
 @override final  DateTime date;
-/// 実際に書いた時刻。端末の時計ではなくサーバーの時刻。
 @override final  DateTime writtenAt;
-/// 空ならタイトルなし。まだ読めない日記でも見える。
 @override@JsonKey() final  String title;
-/// 本文。まだ読めない日記（自分がその日に書いていない）なら null。
-@override final  String? body;
-/// 付けた写真の、保存先の中のパス。写真がなければ null。
-/// 同じ内容で複数の日記帳に書いた日記は、同じ写真を指す。端末のキャッシュのキーにも使う。
+@override@JsonKey() final  String body;
 @override final  String? photoPath;
-/// 付けた写真を見るための URL。1時間ほどで切れる。
-/// 写真があっても、URL をもらえなかったときは null。
 @override final  String? photoUrl;
-/// 付いた絵文字のリアクション。付けた順。1人1つ。
  final  List<Reaction> _reactions;
-/// 付いた絵文字のリアクション。付けた順。1人1つ。
 @override@JsonKey() List<Reaction> get reactions {
   if (_reactions is EqualUnmodifiableListView) return _reactions;
   // ignore: implicit_dynamic_type
@@ -290,7 +271,7 @@ abstract mixin class _$DiaryCopyWith<$Res> implements $DiaryCopyWith<$Res> {
   factory _$DiaryCopyWith(_Diary value, $Res Function(_Diary) _then) = __$DiaryCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String authorId, DateTime date, DateTime writtenAt, String title, String? body, String? photoPath, String? photoUrl, List<Reaction> reactions
+ String id, String authorId, DateTime date, DateTime writtenAt, String title, String body, String? photoPath, String? photoUrl, List<Reaction> reactions
 });
 
 
@@ -307,15 +288,15 @@ class __$DiaryCopyWithImpl<$Res>
 
 /// Create a copy of Diary
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? authorId = null,Object? date = null,Object? writtenAt = null,Object? title = null,Object? body = freezed,Object? photoPath = freezed,Object? photoUrl = freezed,Object? reactions = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? authorId = null,Object? date = null,Object? writtenAt = null,Object? title = null,Object? body = null,Object? photoPath = freezed,Object? photoUrl = freezed,Object? reactions = null,}) {
   return _then(_Diary(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,authorId: null == authorId ? _self.authorId : authorId // ignore: cast_nullable_to_non_nullable
 as String,date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
 as DateTime,writtenAt: null == writtenAt ? _self.writtenAt : writtenAt // ignore: cast_nullable_to_non_nullable
 as DateTime,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
-as String,body: freezed == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
-as String?,photoPath: freezed == photoPath ? _self.photoPath : photoPath // ignore: cast_nullable_to_non_nullable
+as String,body: null == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
+as String,photoPath: freezed == photoPath ? _self.photoPath : photoPath // ignore: cast_nullable_to_non_nullable
 as String?,photoUrl: freezed == photoUrl ? _self.photoUrl : photoUrl // ignore: cast_nullable_to_non_nullable
 as String?,reactions: null == reactions ? _self._reactions : reactions // ignore: cast_nullable_to_non_nullable
 as List<Reaction>,

@@ -812,53 +812,6 @@ abstract class AppLocalizations {
   /// **'タイトルなし'**
   String get diarySectionUntitled;
 
-  /// No description provided for @diarySectionLockedPast.
-  ///
-  /// In ja, this message translates to:
-  /// **'この日に日記を書いていないので読めません'**
-  String get diarySectionLockedPast;
-
-  /// No description provided for @diarySectionLockedToday.
-  ///
-  /// In ja, this message translates to:
-  /// **'今日の日記を書くと読めます'**
-  String get diarySectionLockedToday;
-
-  /// No description provided for @diarySectionLockedYesterday.
-  ///
-  /// In ja, this message translates to:
-  /// **'昨日の日記を書くと読めます'**
-  String get diarySectionLockedYesterday;
-
-  /// No description provided for @diarySectionLockedPastShort.
-  ///
-  /// In ja, this message translates to:
-  /// **'書いていない日なので読めません'**
-  String get diarySectionLockedPastShort;
-
-  /// No description provided for @diarySectionLockedTodayAction.
-  ///
-  /// In ja, this message translates to:
-  /// **'日記を書いて読む'**
-  String get diarySectionLockedTodayAction;
-
-  /// No description provided for @diarySectionLockedYesterdayAction.
-  ///
-  /// In ja, this message translates to:
-  /// **'昨日の日記を書いて読む'**
-  String get diarySectionLockedYesterdayAction;
-
-  /// 読めない日記のカードの読み上げ。time は書いた時刻、title はタイトル（なければ「タイトルなし」）、hint は読めるようにする方法
-  ///
-  /// In ja, this message translates to:
-  /// **'{name}の日記（{time}）。{title}。本文はまだ読めません。{hint}'**
-  String diarySectionLockedSemantics(
-    String name,
-    String time,
-    String title,
-    String hint,
-  );
-
   /// No description provided for @calendarPreviousMonth.
   ///
   /// In ja, this message translates to:
@@ -1410,24 +1363,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'日記'**
   String get settingsDiarySection;
-
-  /// No description provided for @settingsDayStart.
-  ///
-  /// In ja, this message translates to:
-  /// **'日付の切り替わり'**
-  String get settingsDayStart;
-
-  /// No description provided for @settingsDayStartDescription.
-  ///
-  /// In ja, this message translates to:
-  /// **'これより前に書いた記録や日記は前日の分になります'**
-  String get settingsDayStartDescription;
-
-  /// 日付が切り替わる朝の時刻
-  ///
-  /// In ja, this message translates to:
-  /// **'朝{hour}:00'**
-  String settingsDayStartValue(int hour);
 
   /// No description provided for @settingsOtherSection.
   ///

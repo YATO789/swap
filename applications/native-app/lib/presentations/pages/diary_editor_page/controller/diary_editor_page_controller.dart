@@ -20,7 +20,7 @@ abstract class DiaryEditorPageState with _$DiaryEditorPageState {
     /// その日にもう書いた自分の日記。日記帳の id ごと。
     required Map<String, Diary> diaries,
 
-    /// その日（朝4時区切り）の自分の記録。古い順。
+    /// その日の自分の記録。古い順。
     required List<TimelinePost> posts,
   }) = _DiaryEditorPageState;
 }

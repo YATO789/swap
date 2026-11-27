@@ -429,7 +429,7 @@ class _PageNumber extends StatelessWidget {
   }
 }
 
-/// 読める日記がないとき（消えたときや、読めない日記のリンクを開いたとき）の表示。
+/// 日記がないとき（消えたときや、抜けた日記帳の日記のリンクを開いたとき）の表示。
 class _MissingDiary extends StatelessWidget {
   const _MissingDiary();
 
@@ -513,7 +513,7 @@ class _DiaryBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final diaryTitle = diary.title;
-    final body = diary.body ?? '';
+    final body = diary.body;
     final photoPath = diary.photoPath;
     final photoUrl = diary.photoUrl;
 

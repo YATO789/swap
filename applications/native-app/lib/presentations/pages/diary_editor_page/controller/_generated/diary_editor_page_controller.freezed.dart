@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 mixin _$DiaryEditorPageState implements DiagnosticableTreeMixin {
 
 /// その日にもう書いた自分の日記。日記帳の id ごと。
- Map<String, Diary> get diaries;/// その日（朝4時区切り）の自分の記録。古い順。
+ Map<String, Diary> get diaries;/// その日の自分の記録。古い順。
  List<TimelinePost> get posts;
 /// Create a copy of DiaryEditorPageState
 /// with the given fields replaced by the non-null parameter values.
@@ -234,9 +234,9 @@ class _DiaryEditorPageState with DiagnosticableTreeMixin implements DiaryEditorP
   return EqualUnmodifiableMapView(_diaries);
 }
 
-/// その日（朝4時区切り）の自分の記録。古い順。
+/// その日の自分の記録。古い順。
  final  List<TimelinePost> _posts;
-/// その日（朝4時区切り）の自分の記録。古い順。
+/// その日の自分の記録。古い順。
 @override List<TimelinePost> get posts {
   if (_posts is EqualUnmodifiableListView) return _posts;
   // ignore: implicit_dynamic_type

@@ -16,9 +16,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$DiaryResponse {
 
- String get id; String get diaryBookId; String get authorId; DateTime get date;@LocalDateTimeConverter() DateTime get writtenAt;/// 空ならタイトルなし。まだ読めない日記でも返る。
+ String get id; String get diaryBookId; String get authorId; DateTime get date;@LocalDateTimeConverter() DateTime get writtenAt;/// 空ならタイトルなし。
  String get title;/// 写真の R2 の中のパス。写真がなければ null。
- String? get photoPath;/// diary_id が主キーなので1対1になる。RLS で読めなければ null。
+ String? get photoPath;/// diary_id が主キーなので1対1になる。本文の行がなければ null。
 @JsonKey(name: 'diary_contents') DiaryContentResponse? get content;/// 付いたリアクション。
  List<DiaryReactionResponse> get diaryReactions;
 /// Create a copy of DiaryResponse
@@ -247,11 +247,11 @@ class _DiaryResponse implements DiaryResponse {
 @override final  String authorId;
 @override final  DateTime date;
 @override@LocalDateTimeConverter() final  DateTime writtenAt;
-/// 空ならタイトルなし。まだ読めない日記でも返る。
+/// 空ならタイトルなし。
 @override final  String title;
 /// 写真の R2 の中のパス。写真がなければ null。
 @override final  String? photoPath;
-/// diary_id が主キーなので1対1になる。RLS で読めなければ null。
+/// diary_id が主キーなので1対1になる。本文の行がなければ null。
 @override@JsonKey(name: 'diary_contents') final  DiaryContentResponse? content;
 /// 付いたリアクション。
  final  List<DiaryReactionResponse> _diaryReactions;
