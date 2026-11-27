@@ -35,8 +35,11 @@ const _bodyStrut = StrutStyle(
 /// 本文の入力欄の最低の行数。
 const _bodyMinLines = 8;
 
-/// 書いた行の下に足す、薄くなっていく罫線の本数。
-const _fadingLines = 6;
+/// 本文の下の余白。
+const double _bodyBottomPadding = 32;
+
+/// 罫線に寄せるために、本文の文字を下げる高さ。
+const double _bodyTextOffset = 6;
 
 /// 日記を書くページ。もう書いていれば編集になる。
 /// 日記は日記帳ごとに書く。日記帳から開いたときはその日記帳に書き、
@@ -393,95 +396,132 @@ class _DiaryEditor extends HookWidget {
                 )
               : null,
         ),
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
-          children: [
-            Text(
-              l10n.editorDayPosts(_day),
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: colors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 8),
-            if (state.posts.isEmpty)
-              Text(
-                l10n.commonNoPostsThisDay,
-                style: TextStyle(fontSize: 14, color: colors.textSecondary),
-              )
-            else
-              for (final post in state.posts) PostLine(post: post),
-            // 日記の詳細と同じく、記録と本文を線で分ける。
-            const SizedBox(height: 20),
-            const Divider(),
-            const SizedBox(height: 20),
-            // 写真はタイトルの上。日記の詳細と同じ位置にして、書いたとおりに見えるようにする。
-            DiaryPhotoField(
-              hasPhoto: newPhoto.value != null || keptPhotoPath != null,
-              url: removedPhoto.value ? null : existing?.photoUrl,
-              cacheKey: keptPhotoPath,
-              bytes: newPhoto.value,
-              onPick: pickPhoto,
-              onRemove: removePhoto,
-            ),
-            const SizedBox(height: 20),
-            // タイトルは任意。空なら本文だけの日記になる。
-            // まだ書いていない日を開いたときは、タイトルから書き始められるようにする。
-            TextField(
-              controller: titleController,
-              autofocus: existing == null,
-              maxLength: maxDiaryTitleLength,
-              textInputAction: TextInputAction.next,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-              decoration: InputDecoration(
-                hintText: l10n.editorTitleHint,
-                border: InputBorder.none,
-                isDense: true,
-                contentPadding: EdgeInsets.zero,
-                counterText: '',
-              ),
-            ),
-            // タイトルの下には、書いたあとも線を引いておく。
-            const SizedBox(height: 8),
-            Container(height: 1, color: colors.border),
-            const SizedBox(height: 8),
-            // 書いた行には罫線を引き、その下にだんだん薄くなる罫線を足しておく。
-            // 改行や折り返しで行が増えるたびに、罫線も入力欄も伸ばす。
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final lines = measureTextLines(
-                  context,
-                  text: bodyController.text,
-                  // TextField と同じく、テーマの文字の大きさに本文の指定を重ねて測る。
-                  style: Theme.of(context).textTheme.titleMedium!
-                      .merge(_bodyStyle),
-                  strutStyle: _bodyStrut,
-                  width: constraints.maxWidth,
-                );
-                final filledLines = lines.count;
-                return RuledLines(
-                  lineHeight: lines.lineHeight,
-                  lineCount: _fadingLines,
-                  filledLines: filledLines,
-                  child: TextField(
-                    controller: bodyController,
-                    maxLength: maxDiaryBodyLength,
-                    minLines: max(_bodyMinLines, filledLines + _fadingLines),
-                    maxLines: null,
-                    keyboardType: TextInputType.multiline,
-                    textCapitalization: TextCapitalization.sentences,
-                    style: _bodyStyle,
-                    strutStyle: _bodyStrut,
-                    // 行の高さいっぱいだと罫線をはみ出すので、文字の高さに合わせる。
-                    cursorHeight: _bodyFontSize * 1.4,
+        body: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
+              sliver: SliverList.list(
+                children: [
+                  Text(
+                    l10n.editorDayPosts(_day),
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: colors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  if (state.posts.isEmpty)
+                    Text(
+                      l10n.commonNoPostsThisDay,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: colors.textSecondary,
+                      ),
+                    )
+                  else
+                    for (final post in state.posts) PostLine(post: post),
+                  // 日記の詳細と同じく、記録と本文を線で分ける。
+                  const SizedBox(height: 20),
+                  const Divider(),
+                  const SizedBox(height: 20),
+                  // 写真はタイトルの上。日記の詳細と同じ位置にして、書いたとおりに見えるようにする。
+                  DiaryPhotoField(
+                    hasPhoto: newPhoto.value != null || keptPhotoPath != null,
+                    url: removedPhoto.value ? null : existing?.photoUrl,
+                    cacheKey: keptPhotoPath,
+                    bytes: newPhoto.value,
+                    onPick: pickPhoto,
+                    onRemove: removePhoto,
+                  ),
+                  const SizedBox(height: 20),
+                  // タイトルは任意。空なら本文だけの日記になる。
+                  // まだ書いていない日を開いたときは、タイトルから書き始められるようにする。
+                  TextField(
+                    controller: titleController,
+                    autofocus: existing == null,
+                    maxLength: maxDiaryTitleLength,
+                    textInputAction: TextInputAction.next,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                    ),
                     decoration: InputDecoration(
-                      hintText: l10n.editorBodyHint(_day),
+                      hintText: l10n.editorTitleHint,
                       border: InputBorder.none,
                       isDense: true,
                       contentPadding: EdgeInsets.zero,
-                      // 上限はかけるが、残りの文字数は出さない。
                       counterText: '',
+                    ),
+                  ),
+                  // タイトルの下には、書いたあとも線を引いておく。
+                  const SizedBox(height: 8),
+                  Container(height: 1, color: colors.border),
+                ],
+              ),
+            ),
+            // 本文の上までの高さが分かってから、残りの高さいっぱいに罫線を引く。
+            SliverLayoutBuilder(
+              builder: (context, constraints) {
+                final remaining =
+                    constraints.viewportMainAxisExtent -
+                    constraints.precedingScrollExtent -
+                    _bodyBottomPadding;
+                return SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(
+                    24,
+                    0,
+                    24,
+                    _bodyBottomPadding,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    // 改行や折り返しで行が増えるたびに、罫線も入力欄も伸ばす。
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final lines = measureTextLines(
+                          context,
+                          text: bodyController.text,
+                          // TextField と同じく、テーマの文字の大きさに本文の指定を重ねて測る。
+                          style: Theme.of(context).textTheme.titleMedium!
+                              .merge(_bodyStyle),
+                          strutStyle: _bodyStrut,
+                          width: constraints.maxWidth,
+                        );
+                        final filledLines = lines.count;
+                        // 画面の下まで届く行数。入力欄ごと伸ばして、下の空いたところを押しても書けるようにする。
+                        final fillLines =
+                            ((remaining - _bodyTextOffset) / lines.lineHeight)
+                                .floor();
+                        return RuledLines(
+                          lineHeight: lines.lineHeight,
+                          filledLines: filledLines,
+                          fadeOut: false,
+                          textOffset: _bodyTextOffset,
+                          child: TextField(
+                            controller: bodyController,
+                            maxLength: maxDiaryBodyLength,
+                            minLines: max(
+                              _bodyMinLines,
+                              max(filledLines + 1, fillLines),
+                            ),
+                            maxLines: null,
+                            keyboardType: TextInputType.multiline,
+                            textCapitalization: TextCapitalization.sentences,
+                            style: _bodyStyle,
+                            strutStyle: _bodyStrut,
+                            // 行の高さいっぱいだと罫線をはみ出すので、文字の高さに合わせる。
+                            cursorHeight: _bodyFontSize * 1.4,
+                            decoration: InputDecoration(
+                              hintText: l10n.editorBodyHint(_day),
+                              border: InputBorder.none,
+                              isDense: true,
+                              contentPadding: EdgeInsets.zero,
+                              // 上限はかけるが、残りの文字数は出さない。
+                              counterText: '',
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ),
                 );

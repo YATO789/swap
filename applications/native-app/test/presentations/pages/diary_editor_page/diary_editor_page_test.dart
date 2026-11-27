@@ -15,7 +15,6 @@ import 'package:swap/infrastructures/repositories/opened_notification_repository
 import 'package:swap/infrastructures/repositories/post_repository.dart';
 import 'package:swap/infrastructures/repositories/profile_repository.dart';
 import 'package:swap/l10n/l10n.dart';
-import 'package:swap/presentations/pages/diary_book_page/diary_book_page.dart';
 import 'package:swap/presentations/pages/diary_editor_page/diary_editor_page.dart';
 import 'package:swap/presentations/pages/router/router.dart';
 import 'package:swap/theme/app_theme.dart';
