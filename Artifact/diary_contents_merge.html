@@ -1,0 +1,307 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>日記の本文の統合</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: 1カラムの仕様書。今 → 変更後の形 → 2段階の手順 → 段階ごとに動くアプリ → SQL とアプリの変更点 */
+:root {
+  --bg: #f6f7f5;
+  --surface: #ffffff;
+  --fg: #1d2421;
+  --muted: #5d6963;
+  --line: #dde2de;
+  --accent: #2f6f5e;
+  --accent-soft: #e3efea;
+  --warn: #9a6a1f;
+  --warn-soft: #f6ecd9;
+  --bad: #a3413a;
+  --bad-soft: #f6e3e1;
+  --code-bg: #eef1ee;
+  --font-display: "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --font-body: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141917; --surface: #1b211f; --fg: #e4ebe7; --muted: #9aa8a1; --line: #2c3532;
+    --accent: #7cc4ad; --accent-soft: #1f3530; --warn: #e0b46a; --warn-soft: #3a2f1c;
+    --bad: #e8877e; --bad-soft: #3a2220; --code-bg: #222a27; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141917; --surface: #1b211f; --fg: #e4ebe7; --muted: #9aa8a1; --line: #2c3532;
+  --accent: #7cc4ad; --accent-soft: #1f3530; --warn: #e0b46a; --warn-soft: #3a2f1c;
+  --bad: #e8877e; --bad-soft: #3a2220; --code-bg: #222a27; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.8;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 64px;
+}
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 48px; }
+header { display: grid; gap: 12px; }
+.eyebrow { font-size: 12px; letter-spacing: .12em; color: var(--accent); font-weight: 700; }
+h1 { font-family: var(--font-display); font-size: clamp(26px, 5vw, 36px); line-height: 1.35; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-size: 22px; margin: 0; text-wrap: balance; }
+h3 { font-family: var(--font-display); font-size: 17px; margin: 0; }
+p { margin: 0; max-width: 68ch; }
+.lead { color: var(--muted); }
+section { display: grid; gap: 16px; }
+code { font-family: var(--font-mono); font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre.sql { margin: 0; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; overflow-x: auto; }
+ul { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.panel p, .panel li { font-size: 14px; }
+.panel.after { border-color: var(--accent); }
+.cols-label { font-size: 12px; font-weight: 700; letter-spacing: .06em; color: var(--muted); }
+.panel.after .cols-label { color: var(--accent); }
+.schema { font-family: var(--font-mono); font-size: 12.5px; line-height: 1.7; display: grid; gap: 2px; }
+.schema .t { font-weight: 500; color: var(--fg); margin-top: 6px; }
+.schema .t:first-child { margin-top: 0; }
+.schema .c { color: var(--muted); padding-left: 1.2em; }
+.schema .new { color: var(--accent); }
+.schema .gone { color: var(--bad); text-decoration: line-through; }
+
+.steps { list-style: none; margin: 0; padding: 0; display: grid; counter-reset: step; }
+.step { display: grid; grid-template-columns: 44px 1fr; gap: 16px; position: relative; padding-bottom: 28px; }
+.step:last-child { padding-bottom: 0; }
+.step::before {
+  counter-increment: step; content: counter(step);
+  width: 32px; height: 32px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-family: var(--font-mono); font-weight: 500; font-size: 14px;
+  color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent);
+  justify-self: center;
+}
+.step::after { content: ""; position: absolute; left: 21px; top: 36px; bottom: 4px; width: 2px; background: var(--line); }
+.step:last-child::after { display: none; }
+.step-body { display: grid; gap: 8px; min-width: 0; }
+.where { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tag { font-size: 11px; font-weight: 700; letter-spacing: .06em; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: var(--surface); }
+.tag.app { color: var(--accent); border-color: var(--accent); }
+.file { font-family: var(--font-mono); font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.step-body p, .step-body li { font-size: 14px; }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 700; color: var(--muted); font-size: 12px; letter-spacing: .06em; background: var(--code-bg); }
+tr:last-child td { border-bottom: 0; }
+td:first-child { white-space: nowrap; }
+.result { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.result.ok { color: var(--accent); background: var(--accent-soft); }
+.result.warn { color: var(--warn); background: var(--warn-soft); }
+.result.bad { color: var(--bad); background: var(--bad-soft); }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">SWAP / 日記のテーブル</div>
+    <h1>日記の本文を diaries に統合する</h1>
+    <p class="lead">本文だけを別のテーブル（<code>diary_contents</code>）に分けていたのは、「その日に自分も書くまで、ほかの人の本文だけを伏せる」ためだった。この制限をなくしたので、本文も <code>diaries</code> の列にして、テーブルを1つにする。古いアプリと新しいアプリが同時に動く期間があるので、2回の migration に分けて移す。</p>
+  </header>
+
+  <section>
+    <h2>テーブルの形</h2>
+    <div class="cols">
+      <div class="panel">
+        <div class="cols-label">今</div>
+        <div class="schema">
+          <div class="t">diaries</div>
+          <div class="c">id, diary_book_id, author_id, date</div>
+          <div class="c">written_at, updated_at</div>
+          <div class="c">title, photo_path</div>
+          <div class="t">diary_contents</div>
+          <div class="c">diary_id（主キー・diaries.id）</div>
+          <div class="c">body（1〜1000字）</div>
+        </div>
+        <p>読むときは <code>diaries</code> に <code>diary_contents(body)</code> をつないで1回で取る。</p>
+      </div>
+      <div class="panel after">
+        <div class="cols-label">変更後</div>
+        <div class="schema">
+          <div class="t">diaries</div>
+          <div class="c">id, diary_book_id, author_id, date</div>
+          <div class="c">written_at, updated_at</div>
+          <div class="c">title, photo_path</div>
+          <div class="c new">body（1〜1000字）</div>
+          <div class="t gone">diary_contents</div>
+        </div>
+        <p>本文も <code>diaries</code> の列。つながずに読める。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>一度に移せない理由</h2>
+    <ul>
+      <li>今のアプリは <code>diary_contents(body)</code> を指定して読む。<code>diary_contents</code> を消すと、本文だけでなく日記の読み込みごと失敗する。</li>
+      <li>新しいアプリが <code>diaries.body</code> を読む作りだと、本番に列を足す前の審査中に、新しいアプリが日記を読めない。</li>
+    </ul>
+    <p>そこで、まず両方の形を同時に持たせ、古いアプリがいなくなってから古い形を消す。タイトルを <code>diaries</code> に移したときと同じ流れ（<code>20261104100000</code> → <code>20261105100000</code>）。</p>
+  </section>
+
+  <section>
+    <h2>手順</h2>
+    <ol class="steps">
+      <li class="step">
+        <div class="step-body">
+          <div class="where"><span class="tag">DB</span><h3>1回目の migration：本文を diaries にも持たせる</h3></div>
+          <div class="file">supabase/migrations/2026xxxx_diary_body_on_diaries.sql</div>
+          <ul>
+            <li><code>diaries.body</code> を足し、<code>diary_contents</code> から写す。写したあとに「空でない・1000字まで」の制約を付ける。</li>
+            <li><code>save_diary</code> を、<code>diaries.body</code> と <code>diary_contents</code> の両方に書く形にする。古いアプリも新しいアプリも、日記を書くのはこの関数だけ。</li>
+            <li>上書きで本文を書き換えられるよう、<code>body</code> の列の update を許す。</li>
+          </ul>
+          <p>当てるのは審査に出す前。古いアプリは今までどおり <code>diary_contents</code> から読めるので壊れない。</p>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-body">
+          <div class="where"><span class="tag app">アプリ</span><h3>diaries.body を読む</h3></div>
+          <div class="file">diary_datasource.dart / diary_response.dart / diary_repository.dart</div>
+          <ul>
+            <li>select の <code>diary_contents(body)</code> を <code>body</code> に変える。</li>
+            <li><code>DiaryContentResponse</code> をなくし、<code>DiaryResponse</code> に <code>body</code> を持たせる。</li>
+            <li>書く処理は <code>save_diary</code> のままなので変えない。</li>
+          </ul>
+          <p>今回のリリース（読めない日記をなくし、0時区切りにした版）に入れる。</p>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-body">
+          <div class="where"><span class="tag">Remote Config</span><h3>強制アップデート</h3></div>
+          <p>新しいバージョンを公開したら、<code>update_info</code> の <code>requiredVersion</code> をそのバージョンにする。0時区切りの日付のずれをなくすためにも、どのみち行う。</p>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-body">
+          <div class="where"><span class="tag">DB</span><h3>2回目の migration：diary_contents を消す</h3></div>
+          <div class="file">supabase/migrations/2026xxxx_drop_diary_contents.sql</div>
+          <ul>
+            <li><code>save_diary</code> を <code>diaries</code> だけに書く形に戻す。</li>
+            <li><code>diary_contents</code> を消す（ポリシーも一緒に消える）。</li>
+          </ul>
+          <p>当てるのは、強制アップデートを出してしばらくして、古いアプリを開く人がいなくなってから。</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>段階ごとに動くアプリ</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>本番の DB</th><th>古いアプリ</th><th>新しいアプリ</th></tr></thead>
+        <tbody>
+          <tr><td>今のまま</td><td><span class="result ok">動く</span></td><td><span class="result bad">日記を読めない</span></td></tr>
+          <tr><td>1回目のあと</td><td><span class="result ok">動く</span></td><td><span class="result ok">動く</span></td></tr>
+          <tr><td>2回目のあと</td><td><span class="result bad">日記を読めない</span>（強制アップデートで締め出し済み）</td><td><span class="result ok">動く</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="lead">1回目を審査の前に当てれば、どの時点でも両方のアプリが動く。</p>
+  </section>
+
+  <section>
+    <h2>1回目の migration（案）</h2>
+<pre class="sql">-- 本文を diaries にも持たせる。diary_contents は古いアプリのために残し、
+-- save_diary で両方に書く。古いアプリがいなくなったら diary_contents を消す。
+
+alter table public.diaries add column body text;
+
+update public.diaries d
+set body = c.body
+from public.diary_contents c
+where c.diary_id = d.id;
+
+-- 本文のない日記はない（diary_contents の body は not null で、save_diary は必ず書く）。
+alter table public.diaries
+  alter column body set not null,
+  add constraint diaries_body_length check (char_length(body) between 1 and 1000);
+
+-- 上書き（on conflict do update）で本文を書き換えられるようにする。
+grant update (updated_at, title, photo_path, body) on public.diaries to authenticated;
+
+create or replace function public.save_diary(
+  p_diary_book_id uuid,
+  p_date date,
+  p_title text,
+  p_body text
+)
+returns uuid
+language plpgsql security invoker set search_path = ''
+as $$
+declare
+  v_id uuid;
+begin
+  insert into public.diaries (diary_book_id, date, title, body)
+  values (p_diary_book_id, p_date, p_title, p_body)
+  on conflict (author_id, diary_book_id, date)
+  do update set title = excluded.title, body = excluded.body, updated_at = now()
+  returning id into v_id;
+
+  -- 古いアプリは diary_contents から読むので、同じ本文を書いておく。
+  insert into public.diary_contents (diary_id, body)
+  values (v_id, p_body)
+  on conflict (diary_id) do update set body = excluded.body;
+  return v_id;
+end;
+$$;</pre>
+  </section>
+
+  <section>
+    <h2>2回目の migration（案）</h2>
+<pre class="sql">-- 強制アップデートで、diary_contents から読む古いアプリはいなくなった。
+
+create or replace function public.save_diary(
+  p_diary_book_id uuid,
+  p_date date,
+  p_title text,
+  p_body text
+)
+returns uuid
+language plpgsql security invoker set search_path = ''
+as $$
+declare
+  v_id uuid;
+begin
+  insert into public.diaries (diary_book_id, date, title, body)
+  values (p_diary_book_id, p_date, p_title, p_body)
+  on conflict (author_id, diary_book_id, date)
+  do update set title = excluded.title, body = excluded.body, updated_at = now()
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+
+drop table public.diary_contents;</pre>
+  </section>
+
+  <section>
+    <h2>変わらないもの</h2>
+    <ul>
+      <li>読める範囲：<code>diaries</code> の select ポリシー（参加している日記帳の、入ってから書かれた日記）がそのまま本文にも効く。</li>
+      <li>書ける範囲：<code>diaries</code> の insert・update ポリシー（今日か昨日の自分の日記）がそのまま本文にも効く。</li>
+      <li>日記を消すと本文も消える：同じ行になるだけ。</li>
+      <li>Edge Function：通知（<code>notify-diary</code>）も写真（<code>diary-photo-url</code>）も <code>diary_contents</code> を使っていない。</li>
+      <li>アプリの <code>Diary</code> モデルと画面：<code>body</code> の取り方が変わるだけ。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>気をつけること</h2>
+    <ul>
+      <li>1回目と2回目のあいだ、本文は2か所に入る。書くのは <code>save_diary</code> だけなのでずれないが、SQL で直接直すときは両方を直す。</li>
+      <li>2回目を当てるのが早すぎると、更新していない人のアプリで日記が読めなくなる。強制アップデートを出したあと、メンバー全員が更新したことを確かめてから当てる。</li>
+      <li>ローカルの DB には、1回目と2回目を続けて当ててよい。</li>
+    </ul>
+  </section>
+</div>
+
+</body></html>
