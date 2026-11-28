@@ -1,0 +1,411 @@
+<title>過去の日の書き込み制限</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: 1カラムの提案書。決まり → 今の動き → 日記のペンの案 → コメントの案 → 決めてほしいこと。案はスマホの画面の見本を横に並べる */
+:root {
+  --bg: #f6f7f5;
+  --surface: #ffffff;
+  --paper: #fbfaf6;
+  --fg: #1d2421;
+  --muted: #5d6963;
+  --line: #dde2de;
+  --accent: #2f6f5e;
+  --accent-soft: #e3efea;
+  --warn: #9a6a1f;
+  --warn-soft: #f6ecd9;
+  --bad: #a3413a;
+  --bad-soft: #f6e3e1;
+  --disabled: #b9c0bc;
+  --scrim: rgba(20, 25, 23, .38);
+  --code-bg: #eef1ee;
+  --font-display: "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --font-body: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141917; --surface: #1b211f; --paper: #1f2523; --fg: #e4ebe7; --muted: #9aa8a1; --line: #2c3532;
+    --accent: #7cc4ad; --accent-soft: #1f3530; --warn: #e0b46a; --warn-soft: #3a2f1c;
+    --bad: #e8877e; --bad-soft: #3a2220; --disabled: #4a5450; --scrim: rgba(0, 0, 0, .5); --code-bg: #222a27; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141917; --surface: #1b211f; --paper: #1f2523; --fg: #e4ebe7; --muted: #9aa8a1; --line: #2c3532;
+  --accent: #7cc4ad; --accent-soft: #1f3530; --warn: #e0b46a; --warn-soft: #3a2f1c;
+  --bad: #e8877e; --bad-soft: #3a2220; --disabled: #4a5450; --scrim: rgba(0, 0, 0, .5); --code-bg: #222a27; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.8;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 64px;
+}
+.wrap { max-width: 900px; margin: 0 auto; display: grid; gap: 56px; }
+header { display: grid; gap: 12px; }
+.eyebrow { font-size: 12px; letter-spacing: .12em; color: var(--accent); font-weight: 700; }
+h1 { font-family: var(--font-display); font-size: clamp(26px, 5vw, 34px); line-height: 1.35; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-size: 22px; margin: 0; text-wrap: balance; }
+h3 { font-family: var(--font-display); font-size: 17px; margin: 0; }
+p { margin: 0; max-width: 68ch; }
+.lead { color: var(--muted); }
+section { display: grid; gap: 18px; }
+code { font-family: var(--font-mono); font-size: .86em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+ul { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+
+/* 決まりの表 */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: 14px; }
+th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+thead th { font-size: 12px; letter-spacing: .06em; color: var(--muted); font-weight: 700; background: var(--bg); }
+tbody th { font-weight: 700; white-space: nowrap; }
+.ok, .ng, .ask { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 999px; white-space: nowrap; }
+.ok { color: var(--accent); background: var(--accent-soft); }
+.ng { color: var(--bad); background: var(--bad-soft); }
+.ask { color: var(--warn); background: var(--warn-soft); }
+.note { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.changed { outline: 2px solid var(--bad); outline-offset: 1px; }
+
+/* 今の動き */
+.issues { display: grid; gap: 12px; }
+.issue { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; display: grid; gap: 4px; }
+.issue p { font-size: 14px; }
+.file { font-family: var(--font-mono); font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+
+/* 案 */
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+.option { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.option-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.letter { font-family: var(--font-mono); font-weight: 500; font-size: 13px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); color: var(--muted); background: var(--surface); }
+.rec { font-size: 11px; font-weight: 700; letter-spacing: .06em; padding: 2px 9px; border-radius: 999px; color: var(--accent); border: 1px solid var(--accent); }
+.option.is-rec .letter { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+.option p, .option li { font-size: 14px; }
+.pros { color: var(--muted); }
+.pros b { color: var(--fg); font-weight: 700; }
+
+/* スマホの見本 */
+.phone {
+  width: 100%; max-width: 280px; aspect-ratio: 9 / 15; justify-self: center;
+  border: 1px solid var(--line); border-radius: 28px; background: var(--paper);
+  position: relative; overflow: hidden; font-size: 12px; line-height: 1.5;
+  box-shadow: 0 1px 0 var(--line);
+}
+.phone .title { padding: 18px 18px 6px; display: grid; gap: 0; }
+.phone .title b { font-family: var(--font-display); font-size: 15px; }
+.phone .title span { color: var(--muted); font-size: 11px; }
+.phone .feed { padding: 4px 18px; display: grid; gap: 8px; }
+.post { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: start; }
+.av { width: 22px; height: 22px; border-radius: 50%; background: var(--accent-soft); border: 1px solid var(--line); }
+.av.b { background: var(--warn-soft); }
+.post .name { font-weight: 700; font-size: 11px; }
+.post .time { color: var(--muted); font-weight: 400; margin-left: 4px; }
+.post .msg { font-size: 12px; }
+.rbtn { height: 22px; min-width: 22px; padding: 0 6px; border-radius: 999px; border: 1px solid var(--line); display: inline-flex; align-items: center; gap: 3px; font-size: 10px; color: var(--muted); background: var(--surface); }
+.rbtn.ghost { visibility: hidden; }
+.hl { box-shadow: 0 0 0 2px var(--bad); }
+.bar { position: absolute; left: 12px; right: 12px; bottom: 14px; display: flex; gap: 6px; }
+.say { flex: 1; height: 36px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); display: flex; align-items: center; padding: 0 14px; color: var(--muted); }
+.pen { width: 36px; height: 36px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); display: grid; place-items: center; color: var(--fg); }
+.pen.off { color: var(--disabled); background: var(--bg); }
+.back { flex: 1; height: 36px; border-radius: 18px; background: var(--fg); color: var(--surface); display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; }
+.toast { position: absolute; left: 12px; right: 12px; bottom: 60px; background: var(--fg); color: var(--surface); border-radius: 8px; padding: 8px 12px; font-size: 11px; }
+.pen svg, .back svg { width: 16px; height: 16px; }
+
+/* コメントの画面 */
+.scrim { position: absolute; inset: 0; background: var(--scrim); }
+.lift { position: absolute; left: 10px; right: 10px; top: 86px; display: grid; gap: 6px; }
+.bubble { justify-self: end; background: var(--surface); border-radius: 999px; padding: 4px 10px; font-size: 14px; letter-spacing: 2px; }
+.card { background: var(--surface); border-radius: 12px; padding: 8px 10px; }
+.comment { display: grid; grid-template-columns: 18px 1fr; gap: 6px; padding: 3px 0; }
+.comment .av { width: 18px; height: 18px; }
+.input { position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); border-radius: 16px 16px 0 0; padding: 10px 10px 16px; display: flex; gap: 6px; align-items: center; }
+.field { flex: 1; height: 30px; border-radius: 15px; border: 1px solid var(--line); display: flex; align-items: center; padding: 0 12px; color: var(--muted); font-size: 11px; }
+.field.off { background: var(--bg); color: var(--disabled); }
+.send { width: 30px; height: 30px; border-radius: 50%; background: var(--disabled); }
+.closed { position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); border-radius: 16px 16px 0 0; padding: 12px 14px 18px; text-align: center; color: var(--muted); font-size: 11px; }
+.phone-cap { font-size: 12px; color: var(--muted); text-align: center; }
+.day-label { font-family: var(--font-display); font-size: 16px; font-weight: 700; text-align: center; }
+.pen-wrap { position: relative; }
+.pen-tag { position: absolute; right: 0; bottom: 42px; white-space: nowrap; font-size: 10px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 1px 8px; }
+.pen.on { border-color: var(--accent); color: var(--accent); }
+
+.decide { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; gap: 10px; }
+.decide ol { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; font-size: 14px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">日記帳のページ · 案</div>
+    <h1>昨日・一昨日のページで、書けないものをどう見せるか</h1>
+    <p class="lead">日記は昨日の分まで、コメントは今日の記録にだけ書けるようにします。書けない日には、ペンやコメントの入力欄をどう見せるかの案です。</p>
+  </header>
+
+  <section>
+    <h2>決まり</h2>
+    <p>日付は0時で切り替わります。赤い枠は今と変わるところです。</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>見ている日</th><th>日記を書く（ペン）</th><th>コメント</th><th>リアクション</th><th>ひとこと</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>今日</th>
+            <td><span class="ok">書ける</span></td>
+            <td><span class="ok">書ける</span></td>
+            <td><span class="ok">付けられる</span></td>
+            <td><span class="ok">書ける</span></td>
+          </tr>
+          <tr>
+            <th>昨日</th>
+            <td><span class="ok">書ける</span><span class="note">昨日の日記</span></td>
+            <td><span class="ng changed">書けない</span><span class="note">これまでのコメントは読める</span></td>
+            <td><span class="ask">要確認</span><span class="note">今は付けられる</span></td>
+            <td><span class="ask">要確認</span><span class="note">今の時刻で書かれる</span></td>
+          </tr>
+          <tr>
+            <th>一昨日より前</th>
+            <td><span class="ng changed">書けない</span></td>
+            <td><span class="ng changed">書けない</span><span class="note">これまでのコメントは読める</span></td>
+            <td><span class="ask">要確認</span><span class="note">今は付けられる</span></td>
+            <td><span class="ask">要確認</span><span class="note">今の時刻で書かれる</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>今の動き</h2>
+    <div class="issues">
+      <div class="issue">
+        <h3>一昨日のページのペンで、今日の日記が開く</h3>
+        <p>見ている日が今日か昨日でないとき、<code>diaryDate</code> に null を渡しているので、ペンは今日の日記を書くページを開きます。一昨日のページを見ながら押すと、見ている日とは違う日の日記になります。</p>
+        <span class="file">diary_book_page.dart:281 · post_button.dart:56</span>
+      </div>
+      <div class="issue">
+        <h3>コメントはどの日の記録にも書ける</h3>
+        <p>記録の右のボタンからコメントの画面を開くと、日付に関係なく入力欄が出ます。自分の記録では開いたときにキーボードも出ます。</p>
+        <span class="file">timeline_view.dart:325 · post_responder.dart:285</span>
+      </div>
+      <div class="issue">
+        <h3>自分の日記の「編集」は昨日までに絞ってある</h3>
+        <p>日記のカードの長押しと、日記を読むページのメニューは、もう <code>isEditableDiaryDate</code> で昨日までにしています。今回の決まりと合っているので変えません。</p>
+        <span class="file">diary_book_page.dart:176 · diary_detail_page.dart:219</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3日ぶんの並び（おすすめの組み合わせ）</h2>
+    <p>昨日のページは「日記は書けるが、コメントは書けない」日です。ペンは昨日の日記を書くものとして残し、コメントだけ止めます。下の3つは、ペンの A とコメントの B を合わせたときの見え方です。</p>
+    <div class="options">
+
+      <div class="option">
+        <div class="day-label">今日</div>
+        <div class="phone" aria-label="今日のページの見本">
+          <div class="title"><b>家族の日記</b><span>11月28日（土）</span></div>
+          <div class="feed">
+            <div class="post"><span class="av"></span><div><span class="name">はるか<span class="time">9:03</span></span><div class="msg">いい天気</div></div><span class="rbtn">☺ 💬1</span></div>
+            <div class="post"><span class="av b"></span><div><span class="name">あきら<span class="time">10:20</span></span><div class="msg">散歩してきた</div></div><span class="rbtn">☺ 💬</span></div>
+          </div>
+          <div class="bar">
+            <div class="say">ひとこと</div>
+            <div class="pen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></div>
+          </div>
+        </div>
+        <ul class="pros">
+          <li>今と同じ。ペンで今日の日記を書け、ボタンからコメントも書ける。</li>
+        </ul>
+      </div>
+
+      <div class="option">
+        <div class="day-label">昨日</div>
+        <div class="phone" aria-label="昨日のページの見本">
+          <div class="title"><b>家族の日記</b><span>11月27日（金）</span></div>
+          <div class="feed">
+            <div class="post"><span class="av"></span><div><span class="name">はるか<span class="time">8:12</span></span><div class="msg">朝ごはんはパン</div></div><span class="rbtn">☺ 💬1</span></div>
+            <div class="post"><span class="av b"></span><div><span class="name">あきら<span class="time">12:40</span></span><div class="msg">駅前のラーメン屋</div></div><span class="rbtn hl">☺</span></div>
+          </div>
+          <div class="bar">
+            <div class="say">ひとこと</div>
+            <div class="pen-wrap"><span class="pen-tag">昨日の日記</span><div class="pen on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></div></div>
+          </div>
+        </div>
+        <ul class="pros">
+          <li><b>ペンは押せて、昨日の日記を書くページを開く。</b>今日のペンと取り違えないよう、ペンの上に「昨日の日記」と小さく出す（今は読み上げの説明にしか出ていない）。</li>
+          <li><b>コメントは書けない。</b>コメントのある記録は開いて読めるが、入力欄の代わりに「コメントは当日だけ書けます」と出す。コメントのない記録はリアクションだけのボタンになる。</li>
+        </ul>
+      </div>
+
+      <div class="option">
+        <div class="day-label">一昨日より前</div>
+        <div class="phone" aria-label="一昨日のページの見本">
+          <div class="title"><b>家族の日記</b><span>11月26日（木）</span></div>
+          <div class="feed">
+            <div class="post"><span class="av"></span><div><span class="name">はるか<span class="time">7:50</span></span><div class="msg">寝坊した</div></div><span class="rbtn">☺ 💬2</span></div>
+            <div class="post"><span class="av b"></span><div><span class="name">あきら<span class="time">18:05</span></span><div class="msg">雨やばい</div></div><span class="rbtn">☺</span></div>
+          </div>
+          <div class="bar">
+            <div class="say">ひとこと</div>
+            <div class="pen off hl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></div>
+          </div>
+        </div>
+        <ul class="pros">
+          <li><b>ペンはグレー。</b>押すと「日記は昨日の分まで書けます」と出す。</li>
+          <li>コメントは昨日と同じく読むだけ。</li>
+        </ul>
+      </div>
+
+    </div>
+    <p class="lead">昨日のページだけ「ペンは使える・コメントは書けない」と分かれます。ペンの上の「昨日の日記」の札で、何を書けるのかを先に見せます。</p>
+  </section>
+
+  <section>
+    <h2>1. 一昨日より前のページのペン</h2>
+    <p>下の書き込みバーの右にあるペンの見せ方です。見本は一昨日のページです。</p>
+    <div class="options">
+
+      <div class="option is-rec">
+        <div class="option-head"><span class="letter">A</span><h3>ペンをグレーにする</h3><span class="rec">おすすめ</span></div>
+        <div class="phone" aria-label="ペンがグレーになった一昨日のページの見本">
+          <div class="title"><b>家族の日記</b><span>11月26日（木）</span></div>
+          <div class="feed">
+            <div class="post"><span class="av"></span><div><span class="name">はるか<span class="time">8:12</span></span><div class="msg">朝ごはんはパン</div></div><span class="rbtn">☺ 2</span></div>
+            <div class="post"><span class="av b"></span><div><span class="name">あきら<span class="time">12:40</span></span><div class="msg">駅前のラーメン屋</div></div><span class="rbtn">☺</span></div>
+          </div>
+          <div class="toast">日記は昨日の分まで書けます</div>
+          <div class="bar">
+            <div class="say">ひとこと</div>
+            <div class="pen off hl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></div>
+          </div>
+        </div>
+        <p class="phone-cap">押すと理由を短く出す</p>
+        <ul class="pros">
+          <li><b>日をめくってもバーの形が変わらない。</b>昨日と一昨日のあいだでスワイプしても、ペンが出たり消えたりしない。</li>
+          <li>押したときに、なぜ書けないかが分かる。</li>
+        </ul>
+      </div>
+
+      <div class="option">
+        <div class="option-head"><span class="letter">B</span><h3>ペンを消す</h3></div>
+        <div class="phone" aria-label="ペンを消した一昨日のページの見本">
+          <div class="title"><b>家族の日記</b><span>11月26日（木）</span></div>
+          <div class="feed">
+            <div class="post"><span class="av"></span><div><span class="name">はるか<span class="time">8:12</span></span><div class="msg">朝ごはんはパン</div></div><span class="rbtn">☺ 2</span></div>
+            <div class="post"><span class="av b"></span><div><span class="name">あきら<span class="time">12:40</span></span><div class="msg">駅前のラーメン屋</div></div><span class="rbtn">☺</span></div>
+          </div>
+          <div class="bar">
+            <div class="say hl">ひとこと</div>
+          </div>
+        </div>
+        <p class="phone-cap">「ひとこと」を横いっぱいにのばす</p>
+        <ul class="pros">
+          <li>押せないものが画面に残らない。</li>
+          <li>昨日から一昨日へめくると、ペンが急に消えて欄がのびる。</li>
+        </ul>
+      </div>
+
+      <div class="option">
+        <div class="option-head"><span class="letter">C</span><h3>バーを「今日に戻る」にする</h3></div>
+        <div class="phone" aria-label="書き込みバーが今日に戻るボタンになった一昨日のページの見本">
+          <div class="title"><b>家族の日記</b><span>11月26日（木）</span></div>
+          <div class="feed">
+            <div class="post"><span class="av"></span><div><span class="name">はるか<span class="time">8:12</span></span><div class="msg">朝ごはんはパン</div></div><span class="rbtn">☺ 2</span></div>
+            <div class="post"><span class="av b"></span><div><span class="name">あきら<span class="time">12:40</span></span><div class="msg">駅前のラーメン屋</div></div><span class="rbtn">☺</span></div>
+          </div>
+          <div class="bar">
+            <div class="back hl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l6 6-6 6M3 12h18"/></svg>今日に戻る</div>
+          </div>
+        </div>
+        <p class="phone-cap">過去の日は読むだけのページにする</p>
+        <ul class="pros">
+          <li>「ひとこと」も今の時刻で書かれ、見ているページには出ない。その分かりにくさも一緒になくせる。</li>
+          <li>ひとことの扱いまで変わるので、今回の範囲より広い。</li>
+          <li>昨日のページは日記を書けるので、昨日だけバーを残す（「今日に戻る」とペンを並べる）ことになり、昨日と一昨日で形が大きく変わる。</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <h2>2. 昨日より前の記録のコメント</h2>
+    <p>記録の右のボタンから開く、リアクションとコメントの画面の見せ方です。見本は昨日の、ほかの人の記録です。昨日のページでも下のペンは押せるままなので、コメントだけを止めます。</p>
+    <div class="options">
+
+      <div class="option">
+        <div class="option-head"><span class="letter">A</span><h3>入力欄をグレーにする</h3></div>
+        <div class="phone" aria-label="コメントの入力欄がグレーになった見本">
+          <div class="title"><b>家族の日記</b><span>11月27日（金）</span></div>
+          <div class="scrim"></div>
+          <div class="lift">
+            <div class="bubble">❤️😂😮😢👍＋</div>
+            <div class="card"><div class="post"><span class="av b"></span><div><span class="name">あきら<span class="time">12:40</span></span><div class="msg">駅前のラーメン屋</div></div><span class="rbtn ghost">☺</span></div></div>
+            <div class="card">
+              <div class="comment"><span class="av"></span><div><b>はるか</b> おいしそう</div></div>
+            </div>
+          </div>
+          <div class="input"><div class="field off hl">コメントは当日だけ書けます</div><div class="send"></div></div>
+        </div>
+        <ul class="pros">
+          <li>今の画面の形のまま、入力欄を押せなくするだけ。</li>
+          <li>押せない入力欄と送るボタンが、画面の下で場所を取る。</li>
+        </ul>
+      </div>
+
+      <div class="option is-rec">
+        <div class="option-head"><span class="letter">B</span><h3>入力欄を消して、読むだけにする</h3><span class="rec">おすすめ</span></div>
+        <div class="phone" aria-label="コメントの入力欄を消して案内だけにした見本">
+          <div class="title"><b>家族の日記</b><span>11月27日（金）</span></div>
+          <div class="scrim"></div>
+          <div class="lift">
+            <div class="bubble">❤️😂😮😢👍＋</div>
+            <div class="card"><div class="post"><span class="av b"></span><div><span class="name">あきら<span class="time">12:40</span></span><div class="msg">駅前のラーメン屋</div></div><span class="rbtn ghost">☺</span></div></div>
+            <div class="card">
+              <div class="comment"><span class="av"></span><div><b>はるか</b> おいしそう</div></div>
+            </div>
+          </div>
+          <div class="closed hl">コメントは当日だけ書けます</div>
+        </div>
+        <ul class="pros">
+          <li><b>書けないことが一目で分かり、押せないものが残らない。</b></li>
+          <li>これまでのコメントは読めるし、リアクションの吹き出しはそのまま。</li>
+          <li>自分の記録で開いたときにキーボードが出る動きも止める。</li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="option is-rec">
+      <div class="option-head"><span class="letter">+</span><h3>B と合わせて：記録の右のボタンも変える</h3></div>
+      <p>コメントが1件もない昨日より前の記録は、開いても読むものがありません。ボタンの形で先に伝えます。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>昨日より前の記録</th><th>コメントあり</th><th>コメントなし</th></tr></thead>
+          <tbody>
+            <tr><th>ほかの人の記録</th><td>今と同じボタン。開くとコメントを読める</td><td>コメントの数を出さず、リアクションだけのボタンにする（吹き出しを出すだけ）</td></tr>
+            <tr><th>自分の記録</th><td>今と同じボタン。開くとコメントを読める</td><td>ボタンを出さない（リアクションもコメントもできないため）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="decide">
+      <h2>決めてほしいこと</h2>
+      <ol>
+        <li><b>ペン</b>は A・B・C のどれにするか。おすすめは A（グレーにして、押したら理由を出す）。</li>
+        <li>昨日のページのペンの上に<b>「昨日の日記」の札</b>を出すか。</li>
+        <li><b>コメント</b>は A・B のどちらにするか。おすすめは B と、記録の右のボタンの出し分け。</li>
+        <li><b>リアクション</b>は昨日より前の記録や日記にも付けられるままでよいか。</li>
+        <li><b>サーバー</b>でも止めるか。アプリで隠すだけだと、古いバージョンのアプリや、日付が変わる前に開いた画面からは書けてしまう。止めるなら、コメントを入れるときに記録の日付が今日かを Supabase 側で確かめる。</li>
+      </ol>
+    </div>
+  </section>
+</div>

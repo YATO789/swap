@@ -1,0 +1,372 @@
+<title>書き込みバーの消え方</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;500&family=Yomogi&display=swap">
+<style>
+/* Layout: 1カラムの提案書。決まり → 案ごとに動く見本（日付を押して切り替え）→ 手書きの説明の出し方 → おすすめと実装メモ */
+:root {
+  --bg: #f6f7f5;
+  --surface: #ffffff;
+  --paper: #fbfaf6;
+  --fg: #1d2421;
+  --muted: #5d6963;
+  --line: #dde2de;
+  --accent: #2f6f5e;
+  --accent-soft: #e3efea;
+  --pencil: #3b3f3d;
+  --shadow: rgba(29, 36, 33, .12);
+  --code-bg: #eef1ee;
+  --font-display: "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --font-body: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-hand: "Yomogi", "Klee One", "Hiragino Maru Gothic ProN", cursive;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141917; --surface: #1b211f; --paper: #1f2523; --fg: #e4ebe7; --muted: #9aa8a1; --line: #2c3532;
+    --accent: #7cc4ad; --accent-soft: #1f3530; --pencil: #d5ddd9; --shadow: rgba(0, 0, 0, .4); --code-bg: #222a27; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141917; --surface: #1b211f; --paper: #1f2523; --fg: #e4ebe7; --muted: #9aa8a1; --line: #2c3532;
+  --accent: #7cc4ad; --accent-soft: #1f3530; --pencil: #d5ddd9; --shadow: rgba(0, 0, 0, .4); --code-bg: #222a27; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.8;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 64px;
+}
+.wrap { max-width: 920px; margin: 0 auto; display: grid; gap: 56px; }
+header { display: grid; gap: 12px; }
+.eyebrow { font-size: 12px; letter-spacing: .12em; color: var(--accent); font-weight: 700; }
+h1 { font-family: var(--font-display); font-size: clamp(26px, 5vw, 34px); line-height: 1.35; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-size: 22px; margin: 0; text-wrap: balance; }
+h3 { font-family: var(--font-display); font-size: 17px; margin: 0; }
+p { margin: 0; max-width: 68ch; }
+.lead { color: var(--muted); }
+section { display: grid; gap: 18px; }
+code { font-family: var(--font-mono); font-size: .86em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+ul { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+
+.rules { display: flex; flex-wrap: wrap; gap: 10px; }
+.rule { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: 14px; display: grid; gap: 2px; min-width: 0; }
+.rule b { font-family: var(--font-display); }
+.rule span { color: var(--muted); font-size: 13px; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--surface); }
+.seg button, .play {
+  font: inherit; font-size: 13px; font-weight: 500; border: 0; background: transparent; color: var(--fg);
+  padding: 6px 14px; cursor: pointer;
+}
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--surface); }
+.play { border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.play[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 28px 20px; }
+.option { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.option-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.letter { font-family: var(--font-mono); font-weight: 500; font-size: 13px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); color: var(--muted); background: var(--surface); }
+.rec { font-size: 11px; font-weight: 700; letter-spacing: .06em; padding: 2px 9px; border-radius: 999px; color: var(--accent); border: 1px solid var(--accent); }
+.option.is-rec .letter { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+.option p, .option li { font-size: 14px; }
+.meta { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+
+/* スマホの見本。下のほうだけ切り出して見せる */
+.phone {
+  position: relative; width: 100%; max-width: 320px; height: 210px; justify-self: center;
+  border: 1px solid var(--line); border-top: 0; border-radius: 0 0 30px 30px; background: var(--paper);
+  overflow: hidden;
+}
+.phone .date { position: absolute; left: 18px; top: 12px; font-family: var(--font-display); font-size: 13px; color: var(--muted); transition: opacity .2s; }
+.phone .feed { position: absolute; left: 18px; right: 18px; top: 40px; display: grid; gap: 8px; }
+.phone .feed i { display: block; height: 9px; border-radius: 5px; background: var(--line); }
+.phone .feed i:nth-child(2) { width: 70%; }
+.phone .feed i:nth-child(3) { width: 45%; }
+
+.bar { position: absolute; left: 16px; right: 16px; bottom: 18px; height: 44px; display: flex; gap: 8px; justify-content: flex-end; }
+.say, .pen {
+  background: var(--surface); box-shadow: 0 2px 8px var(--shadow); height: 44px;
+}
+.say { flex: 1 1 auto; min-width: 0; border-radius: 22px; display: flex; align-items: center; padding: 0 16px; color: var(--muted); font-size: 15px; white-space: nowrap; overflow: hidden; }
+.pen { flex: 0 0 44px; width: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--fg); }
+.pen svg { width: 18px; height: 18px; }
+
+/* 手書きの説明 */
+.hint { position: absolute; right: 6px; bottom: 6px; width: 250px; height: 110px; pointer-events: none; color: var(--pencil); }
+.hint svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hint path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; opacity: .45; }
+.hint .text { position: absolute; right: 34px; top: 8px; font-family: var(--font-hand); font-size: 15px; transform: rotate(-5deg); transform-origin: right bottom; opacity: .8; white-space: nowrap; }
+
+/* 共通: 手書きの説明の出し入れ（丸を描いてから文字） */
+.hint { opacity: 0; transition: opacity .2s ease; }
+.hint .circle { stroke-dasharray: 260; stroke-dashoffset: 260; }
+.hint .lead-line { stroke-dasharray: 40; stroke-dashoffset: 40; }
+.hint .text { opacity: 0; transition: opacity .25s ease; }
+.phone[data-day="yesterday"] .hint { opacity: 1; }
+.phone[data-day="yesterday"] .hint .circle { stroke-dashoffset: 0; transition: stroke-dashoffset .45s ease-out .1s; }
+.phone[data-day="yesterday"] .hint .lead-line { stroke-dashoffset: 0; transition: stroke-dashoffset .15s linear .55s; }
+.phone[data-day="yesterday"] .hint .text { opacity: .8; transition: opacity .3s ease .65s; }
+
+/* A: さっと薄くなる */
+.opt-a .say, .opt-a .pen { transition: opacity .2s ease, transform .2s ease; }
+.opt-a .phone:not([data-day="today"]) .say { opacity: 0; transform: scale(.96); }
+.opt-a .phone[data-day="older"] .pen { opacity: 0; transform: scale(.8); }
+
+/* B: 下へ沈む */
+.opt-b .say, .opt-b .pen { transition: opacity .26s ease, transform .3s cubic-bezier(.3, 1.4, .5, 1); }
+.opt-b .phone:not([data-day="today"]) .say { opacity: 0; transform: translateY(70px); transition: opacity .2s ease .05s, transform .26s cubic-bezier(.5, 0, .9, .5); }
+.opt-b .phone[data-day="older"] .pen { opacity: 0; transform: translateY(70px); transition: opacity .2s ease .1s, transform .26s cubic-bezier(.5, 0, .9, .5) .05s; }
+
+/* C: 消しゴムで消す（左から右へ拭う） */
+.opt-c .say, .opt-c .pen {
+  -webkit-mask-image: linear-gradient(to right, transparent 0 40%, #000 60% 100%);
+  mask-image: linear-gradient(to right, transparent 0 40%, #000 60% 100%);
+  -webkit-mask-size: 250% 100%; mask-size: 250% 100%;
+  -webkit-mask-position: 100% 0; mask-position: 100% 0;
+  transition: -webkit-mask-position .4s ease-in-out, mask-position .4s ease-in-out;
+}
+.opt-c .phone:not([data-day="today"]) .say { -webkit-mask-position: 0 0; mask-position: 0 0; }
+.opt-c .phone[data-day="older"] .pen { -webkit-mask-position: 0 0; mask-position: 0 0; transition-delay: .15s; }
+
+/* D: 欄がペンのほうへたたまる */
+.opt-d .say { transition: flex-basis .3s ease, flex-grow .3s ease, padding .3s ease, opacity .18s ease, margin .3s ease; }
+.opt-d .say span { transition: opacity .12s ease; }
+.opt-d .pen { transition: transform .22s cubic-bezier(.5, 0, .9, .5), opacity .2s ease; }
+.opt-d .phone:not([data-day="today"]) .say { flex: 0 0 0; padding: 0; opacity: 0; margin-right: -8px; transition: flex-basis .3s ease, flex-grow .3s ease, padding .3s ease, opacity .18s ease .14s, margin .3s ease; }
+.opt-d .phone:not([data-day="today"]) .say span { opacity: 0; }
+.opt-d .phone[data-day="older"] .pen { transform: scale(0); opacity: 0; transition-delay: .1s; }
+
+/* 端末で動きを減らす設定なら止める。案内のボタンで、この見本だけ動かせる */
+@media (prefers-reduced-motion: reduce) {
+  :root:not(.force-motion) .phone * { transition-duration: 0s !important; transition-delay: 0s !important; }
+}
+.motion-note { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 10px; padding: 12px 16px; font-size: 14px; }
+.motion-note p { flex: 1 1 260px; }
+
+.note { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; gap: 10px; }
+.note p, .note li { font-size: 14px; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14px; }
+th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+thead th { font-size: 12px; letter-spacing: .06em; color: var(--muted); font-weight: 700; background: var(--bg); }
+td code { white-space: nowrap; }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">日記帳のページ · 書き込みバー · 案</div>
+    <h1>ひとことの欄とペンが消えるまでの動き</h1>
+    <p class="lead">日をめくって昨日や一昨日のページに移ったとき、ひとことの欄とペンをどう消すかの案です。見本の下の日付を押すか「流して見る」で動きを確かめられます。</p>
+  </header>
+
+  <section>
+    <h2>いつ、何が消えるか</h2>
+    <div class="rules">
+      <div class="rule"><b>今日 → 昨日</b><span>ひとことが消え、ペンに手書きの説明が出る</span></div>
+      <div class="rule"><b>昨日 → 一昨日</b><span>手書きの説明とペンが消え、バーが空になる</span></div>
+      <div class="rule"><b>逆へめくる</b><span>同じ動きを逆に再生して出す</span></div>
+    </div>
+    <p>今の作りでは、ページをめくり終えてページが止まったところで日付が切り替わります（<code>PageTurnView</code> の <code>onChanged</code>）。そのため、どの案もページが止まってから動き始めます。日をめくるたびに毎回動くので、短く静かな動きを中心に考えました。</p>
+  </section>
+
+  <section>
+    <h2>消え方の案</h2>
+    <div class="motion-note" id="motion-note" hidden>
+      <p>端末で「視差効果を減らす」がオンなので、見本の動きを止めています。</p>
+      <button type="button" class="play" id="force-motion" aria-pressed="false">この見本だけ動かす</button>
+    </div>
+    <div class="controls">
+      <span class="lead" style="font-size:14px">すべての見本をまとめて：</span>
+      <div class="seg" role="group" aria-label="すべての見本の日付">
+        <button type="button" data-all="today" aria-pressed="true">今日</button>
+        <button type="button" data-all="yesterday" aria-pressed="false">昨日</button>
+        <button type="button" data-all="older" aria-pressed="false">一昨日</button>
+      </div>
+      <button type="button" class="play" id="play-all" aria-pressed="false">流して見る</button>
+    </div>
+
+    <div class="options">
+
+      <div class="option opt-a is-rec" data-demo>
+        <div class="option-head"><span class="letter">A</span><h3>さっと薄くなる</h3><span class="rec">おすすめ</span></div>
+        <div class="phone" data-day="today" aria-label="案Aの見本">
+          <span class="date">11月28日（土）</span>
+          <div class="feed"><i></i><i></i><i></i></div>
+          <div class="bar"><div class="say"><span>ひとこと</span></div><div class="pen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></div></div>
+          <div class="hint" aria-hidden="true"><svg viewBox="0 0 250 110"><path class="circle" d="M226 70 C232 88 216 104 198 101 C178 99 170 82 175 66 C180 49 205 44 220 55 C226 59 229 66 227 72"/><path class="lead-line" d="M180 40 C184 46 186 50 188 56"/></svg><span class="text">昨日の日記まで書けるよ！</span></div>
+        </div>
+        <div class="seg" role="group" aria-label="案Aの日付"><button type="button" data-day="today" aria-pressed="true">今日</button><button type="button" data-day="yesterday" aria-pressed="false">昨日</button><button type="button" data-day="older" aria-pressed="false">一昨日</button></div>
+        <p>その場で少し縮みながら薄くなって消えます。出るときは逆の動きです。</p>
+        <ul>
+          <li>毎回動いても目にうるさくない。</li>
+          <li>ペンの位置が動かないので、手書きの丸がずれない。</li>
+        </ul>
+        <span class="meta">200ms · easeOut · 0.96倍まで縮める</span>
+      </div>
+
+      <div class="option opt-b" data-demo>
+        <div class="option-head"><span class="letter">B</span><h3>下へ沈む</h3></div>
+        <div class="phone" data-day="today" aria-label="案Bの見本">
+          <span class="date">11月28日（土）</span>
+          <div class="feed"><i></i><i></i><i></i></div>
+          <div class="bar"><div class="say"><span>ひとこと</span></div><div class="pen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></div></div>
+          <div class="hint" aria-hidden="true"><svg viewBox="0 0 250 110"><path class="circle" d="M226 70 C232 88 216 104 198 101 C178 99 170 82 175 66 C180 49 205 44 220 55 C226 59 229 66 227 72"/><path class="lead-line" d="M180 40 C184 46 186 50 188 56"/></svg><span class="text">昨日の日記まで書けるよ！</span></div>
+        </div>
+        <div class="seg" role="group" aria-label="案Bの日付"><button type="button" data-day="today" aria-pressed="true">今日</button><button type="button" data-day="yesterday" aria-pressed="false">昨日</button><button type="button" data-day="older" aria-pressed="false">一昨日</button></div>
+        <p>画面の下へ沈んで消え、出るときは下から少し弾んで上がってきます。</p>
+        <ul>
+          <li>「しまった」ことが分かりやすい。</li>
+          <li>動く距離が長いので、何日もめくると少し忙しい。</li>
+        </ul>
+        <span class="meta">消える 260ms · easeIn ／ 出る 300ms · 少し弾む</span>
+      </div>
+
+      <div class="option opt-c" data-demo>
+        <div class="option-head"><span class="letter">C</span><h3>消しゴムで消す</h3></div>
+        <div class="phone" data-day="today" aria-label="案Cの見本">
+          <span class="date">11月28日（土）</span>
+          <div class="feed"><i></i><i></i><i></i></div>
+          <div class="bar"><div class="say"><span>ひとこと</span></div><div class="pen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></div></div>
+          <div class="hint" aria-hidden="true"><svg viewBox="0 0 250 110"><path class="circle" d="M226 70 C232 88 216 104 198 101 C178 99 170 82 175 66 C180 49 205 44 220 55 C226 59 229 66 227 72"/><path class="lead-line" d="M180 40 C184 46 186 50 188 56"/></svg><span class="text">昨日の日記まで書けるよ！</span></div>
+        </div>
+        <div class="seg" role="group" aria-label="案Cの日付"><button type="button" data-day="today" aria-pressed="true">今日</button><button type="button" data-day="yesterday" aria-pressed="false">昨日</button><button type="button" data-day="older" aria-pressed="false">一昨日</button></div>
+        <p>左から右へ、消しゴムで拭うようにぼかしながら消します。鉛筆書きの説明や紙のページと合わせた案です。</p>
+        <ul>
+          <li>このアプリらしさが出る。</li>
+          <li>400ms と長めなので、続けてめくると待たされる感じが出やすい。</li>
+        </ul>
+        <span class="meta">400ms · easeInOut · ShaderMask の帯を動かす</span>
+      </div>
+
+      <div class="option opt-d" data-demo>
+        <div class="option-head"><span class="letter">D</span><h3>ペンのほうへたたまる</h3></div>
+        <div class="phone" data-day="today" aria-label="案Dの見本">
+          <span class="date">11月28日（土）</span>
+          <div class="feed"><i></i><i></i><i></i></div>
+          <div class="bar"><div class="say"><span>ひとこと</span></div><div class="pen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></div></div>
+          <div class="hint" aria-hidden="true"><svg viewBox="0 0 250 110"><path class="circle" d="M226 70 C232 88 216 104 198 101 C178 99 170 82 175 66 C180 49 205 44 220 55 C226 59 229 66 227 72"/><path class="lead-line" d="M180 40 C184 46 186 50 188 56"/></svg><span class="text">昨日の日記まで書けるよ！</span></div>
+        </div>
+        <div class="seg" role="group" aria-label="案Dの日付"><button type="button" data-day="today" aria-pressed="true">今日</button><button type="button" data-day="yesterday" aria-pressed="false">昨日</button><button type="button" data-day="older" aria-pressed="false">一昨日</button></div>
+        <p>ひとことの欄が右のペンへ向かって幅を縮めて消えます。一昨日ではペンが小さくなって消えます。</p>
+        <ul>
+          <li>ペンだけが残ったことが、動きで伝わる。</li>
+          <li>欄の文字が先に消えるので、縮むあいだに文字がつぶれない。</li>
+        </ul>
+        <span class="meta">300ms · 幅を 0 まで ／ ペンは 220ms で 0 倍まで</span>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <h2>手書きの説明の出し方（どの案でも共通）</h2>
+    <p>昨日のページに移ったら、ペンを囲む丸を鉛筆でなぞるように描き、短い線を引いてから文字を出します。消えるときは描き戻さず、まとめて薄くします。上の見本でも同じ動きにしています。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>順番</th><th>動き</th><th>時間</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>バーの欄が消え始める</td><td>0〜200ms</td></tr>
+          <tr><td>2</td><td>ペンを囲む丸を描く</td><td>100〜550ms</td></tr>
+          <tr><td>3</td><td>丸から上へ短い線を引く</td><td>550〜700ms</td></tr>
+          <tr><td>4</td><td>「昨日の日記まで書けるよ！」を出す</td><td>650〜950ms</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="note">
+      <h2>おすすめと作り方</h2>
+      <p><b>A（さっと薄くなる）</b>と、手書きの説明を描いて出す動きの組み合わせをおすすめします。バーは日をめくるたびに動くので静かにし、動きで見せるのは昨日のページの手書きの説明だけにします。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>案</th><th>Flutter での作り方</th></tr></thead>
+          <tbody>
+            <tr><td>A</td><td><code>AnimatedOpacity</code> と <code>AnimatedScale</code> で包む。消えたあとは <code>IgnorePointer</code> で押せなくする。</td></tr>
+            <tr><td>B</td><td><code>AnimatedSlide</code>（offset を下へ）と <code>AnimatedOpacity</code>。出るときの曲線は <code>Curves.easeOutBack</code>。</td></tr>
+            <tr><td>C</td><td><code>ShaderMask</code> の <code>LinearGradient</code> を、<code>AnimationController</code> で左から右へずらす。</td></tr>
+            <tr><td>D</td><td>欄を <code>AnimatedSize</code> か幅の Tween で縮め、ペンは <code>AnimatedScale</code>。</td></tr>
+            <tr><td>説明</td><td>今の <code>CustomPainter</code> に進み具合（0〜1）を渡し、<code>PathMetric.extractPath</code> で丸と線を途中まで描く。文字は最後に薄さを上げる。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>今は欄とペンを <code>if</code> で出し入れしているので、どの案でも、消えるあいだは置いたままにして見た目だけ消す形に変えます。</li>
+        <li>端末で「視差効果を減らす」がオンなら、動かさずにすぐ切り替えます（<code>MediaQuery.disableAnimations</code>）。</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const demos = [...document.querySelectorAll('[data-demo]')];
+  const allButtons = [...document.querySelectorAll('[data-all]')];
+  const playButton = document.getElementById('play-all');
+  const dates = { today: '11月28日（土）', yesterday: '11月27日（金）', older: '11月26日（木）' };
+
+  // 動きを減らす設定なら案内を出し、押したらこの見本だけ動かす。
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const note = document.getElementById('motion-note');
+  const forceButton = document.getElementById('force-motion');
+  function updateNote() {
+    note.hidden = !reduced.matches;
+  }
+  updateNote();
+  reduced.addEventListener('change', updateNote);
+  forceButton.addEventListener('click', () => {
+    const on = document.documentElement.classList.toggle('force-motion');
+    forceButton.setAttribute('aria-pressed', String(on));
+    forceButton.textContent = on ? '動きを止める' : 'この見本だけ動かす';
+  });
+
+  function setDay(demo, day) {
+    const phone = demo.querySelector('.phone');
+    phone.dataset.day = day;
+    phone.querySelector('.date').textContent = dates[day];
+    demo.querySelectorAll('.seg button').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.day === day));
+    });
+  }
+
+  function setAll(day) {
+    demos.forEach((demo) => setDay(demo, day));
+    allButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.all === day)));
+  }
+
+  demos.forEach((demo) => {
+    demo.querySelectorAll('.seg button').forEach((b) => {
+      b.addEventListener('click', () => { stop(); setDay(demo, b.dataset.day); });
+    });
+  });
+  allButtons.forEach((b) => b.addEventListener('click', () => { stop(); setAll(b.dataset.all); }));
+
+  const sequence = ['today', 'yesterday', 'older', 'yesterday'];
+  let timer = null;
+  let step = 0;
+  function stop() {
+    clearInterval(timer);
+    timer = null;
+    playButton.setAttribute('aria-pressed', 'false');
+    playButton.textContent = '流して見る';
+  }
+  playButton.addEventListener('click', () => {
+    if (timer) { stop(); return; }
+    playButton.setAttribute('aria-pressed', 'true');
+    playButton.textContent = '止める';
+    step = 1;
+    setAll(sequence[step]);
+    timer = setInterval(() => {
+      step = (step + 1) % sequence.length;
+      setAll(sequence[step]);
+    }, 1800);
+  });
+})();
+</script>
