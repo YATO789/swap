@@ -122,7 +122,13 @@ class TimelineView extends HookWidget {
               ),
             ),
           ),
-          if (hours.isEmpty)
+          // 今日より前で、記録はないが日記はある日は、日記だけを見せて案内は出さない。
+          if (hours.isEmpty && !isToday && diaries.isNotEmpty)
+            SliverPadding(
+              padding: EdgeInsets.only(bottom: bottomPadding),
+              sliver: const SliverToBoxAdapter(child: SizedBox.shrink()),
+            )
+          else if (hours.isEmpty)
             SliverPadding(
               padding: EdgeInsets.fromLTRB(24, 40, 24, bottomPadding),
               // 今日は白紙のページとして出し、画面が寂しくならないようにする。
