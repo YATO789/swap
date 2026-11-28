@@ -51,6 +51,10 @@
   "@postHintDiary": {
     "description": "ホームのペンのボタンに手書きで添える説明。変えたら assets/fonts/Yomogi-Hint.ttf を作り直す"
   },
+  "diaryBookYesterdayDiaryHint": "昨日の日記まで書けるよ！",
+  "@diaryBookYesterdayDiaryHint": {
+    "description": "日記帳で昨日のページを見ているとき、ペンのボタンに手書きで添える説明。変えたら assets/fonts/Yomogi-Hint.ttf を作り直す"
+  },
   "confirmSheetIrreversible": "この操作は取り消せません",
   "discardGuardTitle": "入力内容を破棄しますか？",
   "discardGuardMessage": "保存していない内容は失われます。",
@@ -177,8 +181,7 @@
   },
   "trackSearchFailed": "曲を探せませんでした。もう一度お試しください",
   "postButtonWriteToday": "今日の日記を書く",
-  "postButtonWriteYesterday": "昨日の日記を書く",
-  "coverColorLabel": "表紙の色",
+  "postButtonWriteYesterday": "昨日の日記を書く",  "coverColorLabel": "表紙の色",
   "homeRefreshFailed": "日記帳を読み込めませんでした。もう一度お試しください",
   "homeAddDiaryBook": "日記帳を追加",
   "homeProfileAndSettings": "プロフィールと設定",
@@ -300,8 +303,7 @@
   "commentSend": "送る",
   "commentSendFailed": "コメントを送れませんでした。もう一度お試しください",
   "commentDeleteTitle": "コメントを削除しますか？",
-  "commentDeleteFailed": "コメントを削除できませんでした。もう一度お試しください",
-  "reactionAdd": "リアクションを付ける",
+  "commentDeleteFailed": "コメントを削除できませんでした。もう一度お試しください",  "reactionAdd": "リアクションを付ける",
   "reactionChange": "リアクションを変える。今は{emoji}",
   "@reactionChange": {
     "description": "もうリアクションを付けた記録のハートボタンの読み上げ。emoji は今付けている絵文字",
@@ -621,7 +623,7 @@
   "@settingsPostHint": {
     "description": "ホームの書き込みバーに手書きの説明を出すかの設定"
   },
-  "settingsPostHintDescription": "ホームの入力欄とペンに、手書きの説明を添えます",
+  "settingsPostHintDescription": "ホームと日記帳の入力欄とペンに、手書きの説明を添えます",
   "settingsDiarySection": "日記",
   "settingsOtherSection": "その他",
   "settingsFeedback": "フィードバックを送る",

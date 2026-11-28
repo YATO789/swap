@@ -95,6 +95,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get postHintDiary => '日記はここ！';
 
   @override
+  String get diaryBookYesterdayDiaryHint => '昨日の日記まで書けるよ！';
+
+  @override
   String get confirmSheetIrreversible => 'この操作は取り消せません';
 
   @override
@@ -736,7 +739,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsPostHint => '書き込みバーの説明';
 
   @override
-  String get settingsPostHintDescription => 'ホームの入力欄とペンに、手書きの説明を添えます';
+  String get settingsPostHintDescription => 'ホームと日記帳の入力欄とペンに、手書きの説明を添えます';
 
   @override
   String get settingsDiarySection => '日記';

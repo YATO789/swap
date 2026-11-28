@@ -7,6 +7,7 @@ import '../../../domains/diary_book/diary_book.dart';
 import '../../../domains/post/timeline_post.dart';
 import '../../providers/diary_book_notifier.dart';
 import '../../providers/profile_notifier.dart';
+import '../../providers/settings_notifier.dart';
 import '../../providers/track_preview_notifier.dart';
 import '../../../l10n/l10n.dart';
 import '../../../theme/app_theme.dart';
@@ -22,6 +23,7 @@ import '../router/router.dart';
 import 'components/diary_actions_sheet.dart';
 import 'components/timeline_calendar_sheet.dart';
 import 'components/timeline_view.dart';
+import 'components/yesterday_diary_hint.dart';
 import 'controller/diary_book_page_controller.dart';
 
 /// 日記帳のページ。その日記帳に書かれた日記と、メンバーの記録をタイムラインで表示する。
@@ -65,6 +67,10 @@ class DiaryBookPage extends HookConsumerWidget {
         ?.where((diaryBook) => diaryBook.id == diaryBookId)
         .firstOrNull;
     final myId = ref.watch(profileProvider).value?.id;
+    // 書き込みバーの手書きの説明は、ホームと同じく設定画面で消せる。
+    final showPostHint = ref.watch(
+      settingsProvider.select((settings) => settings.postHintVisible),
+    );
 
     if (diaryBook == null) {
       return Scaffold(
@@ -275,12 +281,29 @@ class DiaryBookPage extends HookConsumerWidget {
         ),
       ),
       // 開いている日記帳に、そのまま記録を書けるようにする。
-      // 見ている日が今日か昨日なら、日記はその日のものを書く。
-      bottomNavigationBar: PostButton(
-        diaryBook: diaryBook,
-        diaryDate: isEditableDiaryDate(date, today: today) ? date : null,
-        onPosted: () => controller().reloadPosts(),
-        onDiaryClosed: () => controller().refresh(),
+      // 日記は見ている日のものを書く。書けるのは昨日までなので、一昨日より前はペンを出さない。
+      // 昨日を見ているときは、昨日の日記も書けることをペンに手書きで添える。
+      bottomNavigationBar: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          PostButton(
+            diaryBook: diaryBook,
+            diaryDate: date,
+            canWriteDiary: isEditableDiaryDate(date, today: today),
+            // ひとことは今の時刻で書かれ、見ている日のページには載らないので、今日のページでだけ出す。
+            canPost: date == today,
+            onPosted: () => controller().reloadPosts(),
+            onDiaryClosed: () => controller().refresh(),
+          ),
+          Positioned.fill(
+            child: YesterdayDiaryHint(
+              visible:
+                  showPostHint &&
+                  date != today &&
+                  isEditableDiaryDate(date, today: today),
+            ),
+          ),
+        ],
       ),
     );
   }

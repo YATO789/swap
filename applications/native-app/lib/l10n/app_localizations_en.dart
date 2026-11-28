@@ -101,6 +101,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postHintDiary => 'Diary here!';
 
   @override
+  String get diaryBookYesterdayDiaryHint => 'Yesterday\'s diary too!';
+
+  @override
   String get confirmSheetIrreversible => 'This can\'t be undone';
 
   @override
@@ -821,7 +824,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPostHintDescription =>
-      'Adds handwritten notes to the input field and pen on Home';
+      'Adds handwritten notes to the input field and pen on Home and in diary books';
 
   @override
   String get settingsDiarySection => 'Diary';

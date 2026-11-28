@@ -260,6 +260,12 @@ abstract class AppLocalizations {
   /// **'日記はここ！'**
   String get postHintDiary;
 
+  /// 日記帳で昨日のページを見ているとき、ペンのボタンに手書きで添える説明。変えたら assets/fonts/Yomogi-Hint.ttf を作り直す
+  ///
+  /// In ja, this message translates to:
+  /// **'昨日の日記まで書けるよ！'**
+  String get diaryBookYesterdayDiaryHint;
+
   /// No description provided for @confirmSheetIrreversible.
   ///
   /// In ja, this message translates to:
@@ -1355,7 +1361,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsPostHintDescription.
   ///
   /// In ja, this message translates to:
-  /// **'ホームの入力欄とペンに、手書きの説明を添えます'**
+  /// **'ホームと日記帳の入力欄とペンに、手書きの説明を添えます'**
   String get settingsPostHintDescription;
 
   /// No description provided for @settingsDiarySection.
