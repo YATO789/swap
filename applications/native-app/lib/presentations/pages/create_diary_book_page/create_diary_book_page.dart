@@ -10,6 +10,9 @@ import '../../../theme/app_theme.dart';
 import '../../components/cover_color_picker.dart';
 import '../../components/diary_cover.dart';
 import '../../components/discard_guard.dart';
+import '../../components/floating_surface.dart';
+import '../../components/floating_top_bar.dart';
+import '../../components/paper_title.dart';
 import 'controller/create_diary_book_page_controller.dart';
 
 /// 日記帳を作るページ。作ったら閉じて、作った日記帳を返す。
@@ -53,85 +56,76 @@ class CreateDiaryBookPage extends HookConsumerWidget {
 
     return DiscardGuard(
       dirty: name.isNotEmpty,
+      // ほかのページと同じく、ボタンを浮かせ、タイトルはボタンの間に書く。
+      // 戻るボタンで閉じるときも DiscardGuard の確認を通す。
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(context.l10n.commonCreateDiaryBook),
-          leadingWidth: 112,
-          // 閉じるときも DiscardGuard の確認を通す。
-          leading: TextButton(
-            onPressed: () => Navigator.of(context).maybePop(),
-            style: TextButton.styleFrom(
-              textStyle: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w400,
-              ),
-            ),
-            child: Text(
-              context.l10n.commonCancel,
-              maxLines: 1,
-              softWrap: false,
-            ),
+        extendBodyBehindAppBar: true,
+        appBar: FloatingTopBar(
+          trailing: FloatingTextButton(
+            onPressed: canCreate ? create : null,
+            label: context.l10n.createDiaryBookCreate,
+            busy: creating,
           ),
-          actions: [
-            TextButton(
-              onPressed: canCreate ? create : null,
-              child: creating
-                  ? SizedBox.square(
-                      dimension: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: colors.textSecondary,
-                      ),
-                    )
-                  : Text(context.l10n.createDiaryBookCreate),
-            ),
-            const SizedBox(width: 8),
-          ],
         ),
+        // タイトルはボタンの間いっぱいを使えるよう、左右の余白の外に置く。
         body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-            child: Column(
-              children: [
-                Expanded(
-                  // 空いている場所いっぱいまで日記帳を大きくする。
-                  // キーボードが出て狭くなったら、そのぶん小さくなる。
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final width = min(
-                        constraints.maxWidth * 0.72,
-                        constraints.maxHeight * 0.82 * 3 / 4,
-                      );
-                      return Center(
-                        // 名前が入ると、日記帳がぐっと手前に寄ってくる。
-                        child: AnimatedScale(
-                          scale: name.isEmpty ? 0.9 : 1.0,
-                          duration: const Duration(milliseconds: 380),
-                          curve: Curves.easeOutBack,
-                          child: DiaryCover(
-                            name: name,
-                            color: coverColor.value,
-                            width: width,
-                          ),
+          top: false,
+          child: Column(
+            children: [
+              PaperTitle(title: context.l10n.commonCreateDiaryBook),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+                  child: Column(
+                    children: [
+                      Expanded(
+                        // 空いている場所いっぱいまで日記帳を大きくする。
+                        // キーボードが出て狭くなったら、そのぶん小さくなる。
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            final width = min(
+                              constraints.maxWidth * 0.72,
+                              constraints.maxHeight * 0.82 * 3 / 4,
+                            );
+                            return Center(
+                              // 名前が入ると、日記帳がぐっと手前に寄ってくる。
+                              child: AnimatedScale(
+                                scale: name.isEmpty ? 0.9 : 1.0,
+                                duration: const Duration(milliseconds: 380),
+                                curve: Curves.easeOutBack,
+                                child: DiaryCover(
+                                  name: name,
+                                  color: coverColor.value,
+                                  width: width,
+                                ),
+                              ),
+                            );
+                          },
                         ),
-                      );
-                    },
+                      ),
+                      CoverColorPicker(
+                        selected: coverColor.value,
+                        onSelected: (color) => coverColor.value = color,
+                      ),
+                      const SizedBox(height: 20),
+                      _NameField(
+                        controller: nameController,
+                        onSubmitted: create,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        context.l10n.createDiaryBookIconHint,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                CoverColorPicker(
-                  selected: coverColor.value,
-                  onSelected: (color) => coverColor.value = color,
-                ),
-                const SizedBox(height: 20),
-                _NameField(controller: nameController, onSubmitted: create),
-                const SizedBox(height: 12),
-                Text(
-                  context.l10n.createDiaryBookIconHint,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12, color: colors.textSecondary),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

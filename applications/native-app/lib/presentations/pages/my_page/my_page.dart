@@ -10,6 +10,8 @@ import '../../../l10n/l10n.dart';
 import '../../../theme/app_theme.dart';
 import '../../../utils/legal_pages.dart';
 import '../../components/confirm_sheet.dart';
+import '../../components/floating_top_bar.dart';
+import '../../components/paper_title.dart';
 import '../router/router.dart';
 import 'components/diary_book_layout_picker.dart';
 import 'components/profile_section.dart';
@@ -109,11 +111,15 @@ class MyPage extends HookConsumerWidget {
       }
     }
 
+    // ほかのページと同じく、戻るボタンを浮かせ、タイトルは紙に書いて一緒にスクロールさせる。
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.settingsTitle)),
+      extendBodyBehindAppBar: true,
+      appBar: const FloatingTopBar(),
       body: ListView(
-        padding: const EdgeInsets.only(top: 8, bottom: 32),
+        padding: const EdgeInsets.only(bottom: 32),
         children: [
+          PaperTitle(title: l10n.settingsTitle),
+          const SizedBox(height: 8),
           const ProfileSection(),
           _SectionHeader(l10n.settingsHomeLayoutSection),
           DiaryBookLayoutPicker(

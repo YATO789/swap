@@ -26,7 +26,11 @@ class FloatingTopBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final trailing = this.trailing;
     // AppBar と同じく、戻れるときだけ戻るボタンを出す。
-    final canPop = ModalRoute.of(context)?.impliesAppBarDismissal ?? false;
+    // 下から出てくるモーダルでは、戻るではなく閉じるボタンにする。
+    final route = ModalRoute.of(context);
+    final canPop = route?.impliesAppBarDismissal ?? false;
+    final isDialog = route is PageRoute && route.fullscreenDialog;
+    final localizations = MaterialLocalizations.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
 
     // AppBar がないので、ステータスバーの文字の色は紙の色に合わせて自分で決める。
@@ -41,8 +45,12 @@ class FloatingTopBar extends StatelessWidget implements PreferredSizeWidget {
               if (canPop)
                 FloatingIconButton(
                   onPressed: () => Navigator.of(context).maybePop(),
-                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                  icon: const BackButtonIcon(),
+                  tooltip: isDialog
+                      ? localizations.closeButtonTooltip
+                      : localizations.backButtonTooltip,
+                  icon: isDialog
+                      ? const CloseButtonIcon()
+                      : const BackButtonIcon(),
                 ),
               const Spacer(),
               ?trailing,

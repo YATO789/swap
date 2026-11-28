@@ -74,7 +74,7 @@ class DiaryBookPage extends HookConsumerWidget {
 
     if (diaryBook == null) {
       return Scaffold(
-        appBar: AppBar(),
+        appBar: const FloatingTopBar(),
         body: Center(
           child: diaryBooksState.isLoading
               ? CircularProgressIndicator(color: colors.textSecondary)

@@ -13,7 +13,9 @@ import '../../components/confirm_sheet.dart';
 import '../../components/cover_decoration_layer.dart';
 import '../../components/diary_cover.dart';
 import '../../components/discard_guard.dart';
+import '../../components/floating_top_bar.dart';
 import '../../components/invite_sheet.dart';
+import '../../components/paper_title.dart';
 import '../../components/user_avatar.dart';
 import '../router/router.dart';
 import 'components/member_limit_sheet.dart';
@@ -154,77 +156,104 @@ class DiaryBookInfoPage extends ConsumerWidget {
       showMessage(l10n.infoLeft(diaryBook.name));
     }
 
+    final title = PaperTitle(title: l10n.commonDiaryBookInfo);
+
+    // ほかのページと同じく、戻るボタンを浮かせ、タイトルは紙に書いて一緒にスクロールさせる。
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.commonDiaryBookInfo)),
+      extendBodyBehindAppBar: true,
+      appBar: const FloatingTopBar(),
       body: switch (pageState) {
         AsyncValue(:final value?, hasError: false) => RefreshIndicator(
           onRefresh: () => controller().refresh(),
+          // 読み直しの印は、上に浮かせたボタンの下から出す。
+          edgeOffset: MediaQuery.paddingOf(context).top,
+          // タイトルはボタンの間いっぱいを使えるよう、左右の余白の外に置く。
           child: ListView(
-            padding: EdgeInsets.fromLTRB(
-              24,
-              32,
-              24,
-              MediaQuery.paddingOf(context).bottom + 8,
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.paddingOf(context).bottom + 8,
             ),
             children: [
-              _CoverHero(
-                diaryBook: diaryBook,
-                onEdit: editCover,
-                onRename: rename,
-              ),
-              _SectionLabel(l10n.infoMembersSection),
-              _TapLine(
-                label: l10n.infoMemberLimit,
-                semanticsLabel: l10n.infoChangeMemberLimit,
-                onTap: isCreator ? setMemberLimit : null,
-                trailing: Text(
-                  l10n.infoMemberLimitValue(diaryBook.memberLimit),
+              title,
+              // 中身は1つずつ並べ、それぞれに左右の余白を付ける。
+              for (final child in <Widget>[
+                const SizedBox(height: 32),
+                _CoverHero(
+                  diaryBook: diaryBook,
+                  onEdit: editCover,
+                  onRename: rename,
                 ),
-              ),
-              // 自分を先頭に、あとは参加した順に並べる。
-              for (final (index, member) in [
-                ...value.members.where((member) => member.userId == myId),
-                ...value.members.where((member) => member.userId != myId),
-              ].indexed)
-                _MemberLine(
-                  number: index + 1,
-                  member: member,
-                  isMe: member.userId == myId,
-                  onRemove: isCreator ? () => removeMember(member) : null,
+                _SectionLabel(l10n.infoMembersSection),
+                _TapLine(
+                  label: l10n.infoMemberLimit,
+                  semanticsLabel: l10n.infoChangeMemberLimit,
+                  onTap: isCreator ? setMemberLimit : null,
+                  trailing: Text(
+                    l10n.infoMemberLimitValue(diaryBook.memberLimit),
+                  ),
                 ),
-              _InviteLine(
-                inviteCode: diaryBook.inviteCode,
-                onTap: () => showInviteSheet(context, diaryBook),
-              ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: regenerateInviteCode,
+                // 自分を先頭に、あとは参加した順に並べる。
+                for (final (index, member) in [
+                  ...value.members.where((member) => member.userId == myId),
+                  ...value.members.where((member) => member.userId != myId),
+                ].indexed)
+                  _MemberLine(
+                    number: index + 1,
+                    member: member,
+                    isMe: member.userId == myId,
+                    onRemove: isCreator ? () => removeMember(member) : null,
+                  ),
+                _InviteLine(
+                  inviteCode: diaryBook.inviteCode,
+                  onTap: () => showInviteSheet(context, diaryBook),
+                ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: regenerateInviteCode,
+                    style: TextButton.styleFrom(
+                      foregroundColor: colors.textSecondary,
+                      textStyle: const TextStyle(fontSize: 13),
+                    ),
+                    child: Text(l10n.infoRegenerateInviteCode),
+                  ),
+                ),
+                const SizedBox(height: 40),
+                TextButton(
+                  onPressed: leave,
                   style: TextButton.styleFrom(
-                    foregroundColor: colors.textSecondary,
-                    textStyle: const TextStyle(fontSize: 13),
+                    foregroundColor: Theme.of(context).colorScheme.error,
+                    textStyle: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
-                  child: Text(l10n.infoRegenerateInviteCode),
+                  child: Text(l10n.infoLeaveDiaryBook),
                 ),
-              ),
-              const SizedBox(height: 40),
-              TextButton(
-                onPressed: leave,
-                style: TextButton.styleFrom(
-                  foregroundColor: Theme.of(context).colorScheme.error,
-                  textStyle: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                  ),
+              ])
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: child,
                 ),
-                child: Text(l10n.infoLeaveDiaryBook),
-              ),
             ],
           ),
         ),
-        AsyncError() => _LoadError(onRetry: () => controller().refresh()),
-        _ => Center(
-          child: CircularProgressIndicator(color: colors.textSecondary),
+        AsyncError() => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            title,
+            Expanded(child: _LoadError(onRetry: () => controller().refresh())),
+          ],
+        ),
+        _ => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            title,
+            Expanded(
+              child: Center(
+                child: CircularProgressIndicator(color: colors.textSecondary),
+              ),
+            ),
+          ],
         ),
       },
     );
