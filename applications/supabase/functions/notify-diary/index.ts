@@ -7,7 +7,7 @@
 // 同じ id で何度呼ばれても、diary_notifications に入れられた最初の1回だけ送る。
 // 途中で失敗して1台にも送れなかったときは印を外すので、もう一度呼べば送り直せる。
 //
-// 本文は自分も書いた人しか読めないので、通知にはタイトルも本文も出さない。
+// 通知にはタイトルも本文も出さない。
 // FCM に送る部分は _shared/push.ts にある。
 
 import { pushToUsers, supabase, withSecretKey } from "../_shared/push.ts";

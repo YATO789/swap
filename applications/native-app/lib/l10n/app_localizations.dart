@@ -260,6 +260,12 @@ abstract class AppLocalizations {
   /// **'日記はここ！'**
   String get postHintDiary;
 
+  /// 日記帳で昨日のページを見ているとき、ペンのボタンに手書きで添える説明。変えたら assets/fonts/Yomogi-Hint.ttf を作り直す
+  ///
+  /// In ja, this message translates to:
+  /// **'昨日の日記まで書けるよ！'**
+  String get diaryBookYesterdayDiaryHint;
+
   /// No description provided for @confirmSheetIrreversible.
   ///
   /// In ja, this message translates to:
@@ -794,30 +800,6 @@ abstract class AppLocalizations {
   /// **'{names}が{emoji}'**
   String reactionChipLabel(String names, String emoji);
 
-  /// 今の時間の欄の見出し。time は「14:00」
-  ///
-  /// In ja, this message translates to:
-  /// **'{time} ・ いま'**
-  String timelineNowHour(String time);
-
-  /// 今の時間にまだ記録していない人が1人のとき
-  ///
-  /// In ja, this message translates to:
-  /// **'{name}はまだ'**
-  String timelinePendingOne(String name);
-
-  /// 今の時間にまだ記録していない人が2人のとき
-  ///
-  /// In ja, this message translates to:
-  /// **'{first}・{second}はまだ'**
-  String timelinePendingTwo(String first, String second);
-
-  /// 今の時間にまだ記録していない人が3人以上のとき。rest は名前を出さなかった人数
-  ///
-  /// In ja, this message translates to:
-  /// **'{first}・{second} ほか{rest}人はまだ'**
-  String timelinePendingMany(String first, String second, int rest);
-
   /// No description provided for @timelineBlankTitle.
   ///
   /// In ja, this message translates to:
@@ -835,35 +817,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'タイトルなし'**
   String get diarySectionUntitled;
-
-  /// No description provided for @diarySectionLockedPast.
-  ///
-  /// In ja, this message translates to:
-  /// **'この日に日記を書いていないので読めません'**
-  String get diarySectionLockedPast;
-
-  /// No description provided for @diarySectionLockedToday.
-  ///
-  /// In ja, this message translates to:
-  /// **'今日の日記を書くと読めます'**
-  String get diarySectionLockedToday;
-
-  /// No description provided for @diarySectionLockedYesterday.
-  ///
-  /// In ja, this message translates to:
-  /// **'昨日の日記を書くと読めます'**
-  String get diarySectionLockedYesterday;
-
-  /// 読めない日記のカードの読み上げ。time は書いた時刻、title はタイトル（なければ「タイトルなし」）、hint は読めるようにする方法
-  ///
-  /// In ja, this message translates to:
-  /// **'{name}の日記（{time}）。{title}。本文はまだ読めません。{hint}'**
-  String diarySectionLockedSemantics(
-    String name,
-    String time,
-    String title,
-    String hint,
-  );
 
   /// No description provided for @calendarPreviousMonth.
   ///
@@ -1315,6 +1268,30 @@ abstract class AppLocalizations {
   /// **'日記帳を作ると書けます'**
   String get editorNoDiaryBook;
 
+  /// No description provided for @editorAddPhoto.
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を付ける'**
+  String get editorAddPhoto;
+
+  /// No description provided for @editorRemovePhoto.
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を外す'**
+  String get editorRemovePhoto;
+
+  /// No description provided for @editorPickPhotoFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を読み込めませんでした'**
+  String get editorPickPhotoFailed;
+
+  /// 日記に付けた写真の読み上げ
+  ///
+  /// In ja, this message translates to:
+  /// **'日記の写真'**
+  String get diaryPhotoSemantics;
+
   /// No description provided for @settingsTitle.
   ///
   /// In ja, this message translates to:
@@ -1384,7 +1361,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsPostHintDescription.
   ///
   /// In ja, this message translates to:
-  /// **'ホームの入力欄とペンに、手書きの説明を添えます'**
+  /// **'ホームと日記帳の入力欄とペンに、手書きの説明を添えます'**
   String get settingsPostHintDescription;
 
   /// No description provided for @settingsDiarySection.
@@ -1392,24 +1369,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'日記'**
   String get settingsDiarySection;
-
-  /// No description provided for @settingsDayStart.
-  ///
-  /// In ja, this message translates to:
-  /// **'日付の切り替わり'**
-  String get settingsDayStart;
-
-  /// No description provided for @settingsDayStartDescription.
-  ///
-  /// In ja, this message translates to:
-  /// **'これより前に書いた記録や日記は前日の分になります'**
-  String get settingsDayStartDescription;
-
-  /// 日付が切り替わる朝の時刻
-  ///
-  /// In ja, this message translates to:
-  /// **'朝{hour}:00'**
-  String settingsDayStartValue(int hour);
 
   /// No description provided for @settingsOtherSection.
   ///

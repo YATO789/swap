@@ -91,7 +91,7 @@ class PostRepository {
     return _datasource.deleteComment(commentId);
   }
 
-  /// [diaryBookId] の日記帳に出された、日記の [date]（朝4時区切り）に当たる記録を古い順に返す。
+  /// [diaryBookId] の日記帳に出された、日記の [date]に当たる記録を古い順に返す。
   /// その日記帳で付いたリアクションとコメントも付ける。
   Future<List<TimelinePost>> fetchInDiaryBook(
     String diaryBookId,
@@ -105,7 +105,7 @@ class PostRepository {
     return responses.map(_toTimelinePost).toList();
   }
 
-  /// [authorIds] の人が日記の [date]（朝4時区切り）に書いた記録のうち、見られるものを古い順に返す。
+  /// [authorIds] の人が日記の [date]に書いた記録のうち、見られるものを古い順に返す。
   Future<List<TimelinePost>> fetchByAuthorsOn(
     List<String> authorIds,
     DateTime date,
@@ -119,7 +119,7 @@ class PostRepository {
     return responses.map(_toTimelinePost).toList();
   }
 
-  /// [diaryBookId] の日記帳に、[month] の月の間で記録が出された日（朝4時区切り）。
+  /// [diaryBookId] の日記帳に、[month] の月の間で記録が出された日。
   Future<Set<DateTime>> fetchDatesInDiaryBook(
     String diaryBookId,
     DateTime month,

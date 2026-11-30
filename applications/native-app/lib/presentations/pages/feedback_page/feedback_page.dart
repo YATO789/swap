@@ -6,6 +6,9 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../../../l10n/l10n.dart';
 import '../../../theme/app_theme.dart';
 import '../../components/discard_guard.dart';
+import '../../components/floating_surface.dart';
+import '../../components/floating_top_bar.dart';
+import '../../components/paper_title.dart';
 import 'controller/feedback_page_controller.dart';
 
 /// フィードバックの長さの上限。
@@ -48,48 +51,45 @@ class FeedbackPage extends HookConsumerWidget {
     return DiscardGuard(
       // 送信中に戻ると確認が出てしまうので、送り終わるまでは書きかけとみなさない。
       dirty: body.isNotEmpty && !sending,
+      // ほかのページと同じく、ボタンを浮かせ、タイトルは紙に書いて一緒にスクロールさせる。
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(l10n.feedbackTitle),
-          actions: [
-            // 送信中は二度押しできないようにして、待っていることを見せる。
-            if (sending)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: SizedBox.square(
-                  dimension: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: colors.textSecondary,
-                  ),
-                ),
-              )
-            else
-              TextButton(
-                onPressed: body.isNotEmpty ? send : null,
-                child: Text(l10n.feedbackSend),
-              ),
-            const SizedBox(width: 8),
-          ],
+        extendBodyBehindAppBar: true,
+        appBar: FloatingTopBar(
+          // 送信中は二度押しできないようにして、待っていることを見せる。
+          trailing: FloatingTextButton(
+            onPressed: body.isNotEmpty ? send : null,
+            label: l10n.feedbackSend,
+            busy: sending,
+          ),
         ),
+        // タイトルはボタンの間いっぱいを使えるよう、左右の余白の外に置く。
         body: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+          padding: const EdgeInsets.only(bottom: 32),
           children: [
-            Text(
-              l10n.feedbackDescription,
-              style: TextStyle(fontSize: 14, color: colors.textSecondary),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: bodyController,
-              autofocus: true,
-              minLines: 8,
-              maxLines: null,
-              maxLength: maxFeedbackLength,
-              keyboardType: TextInputType.multiline,
-              textCapitalization: TextCapitalization.sentences,
-              style: const TextStyle(fontSize: 16),
-              decoration: InputDecoration(hintText: l10n.feedbackHint),
+            PaperTitle(title: l10n.feedbackTitle),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    l10n.feedbackDescription,
+                    style: TextStyle(fontSize: 14, color: colors.textSecondary),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: bodyController,
+                    autofocus: true,
+                    minLines: 8,
+                    maxLines: null,
+                    maxLength: maxFeedbackLength,
+                    keyboardType: TextInputType.multiline,
+                    textCapitalization: TextCapitalization.sentences,
+                    style: const TextStyle(fontSize: 16),
+                    decoration: InputDecoration(hintText: l10n.feedbackHint),
+                  ),
+                ],
+              ),
             ),
           ],
         ),

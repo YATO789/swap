@@ -25,7 +25,7 @@ abstract class DiaryDetailPageState with _$DiaryDetailPageState {
     /// 日記帳のメンバー。user id ごと。
     required Map<String, DiaryBookMember> members,
 
-    /// 日記を書いた人ごとの、その日（朝4時区切り）の記録。古い順。
+    /// 日記を書いた人ごとの、その日の記録。古い順。
     required Map<String, List<TimelinePost>> posts,
   }) = _DiaryDetailPageState;
 }
@@ -43,10 +43,10 @@ class DiaryDetailPageController extends _$DiaryDetailPageController {
       ref.read(postRepositoryProvider).fetchInDiaryBook(diaryBookId, date),
     ).wait;
     final myId = profile?.id;
-    // 伏せてある日記はめくっても読めないので、ページにしない。
+    // 自分の日記を先頭にする。
     final readable = [
       ...diaries.where((diary) => diary.authorId == myId),
-      ...diaries.where((diary) => diary.authorId != myId && !diary.isLocked),
+      ...diaries.where((diary) => diary.authorId != myId),
     ];
     return DiaryDetailPageState(
       diaries: readable,

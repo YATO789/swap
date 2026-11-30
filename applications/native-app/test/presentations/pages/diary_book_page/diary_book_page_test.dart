@@ -120,7 +120,7 @@ void main() {
     expect(find.byTooltip('日付を選ぶ'), findsOneWidget);
   });
 
-  testWidgets('その日の日記と記録が出て、読めない日記は伏せてある', (tester) async {
+  testWidgets('その日の日記と記録が出る', (tester) async {
     await _openDiaryBook(
       tester,
       diaries: [
@@ -129,6 +129,7 @@ void main() {
           authorId: 'mio',
           date: today,
           writtenAt: DateTime.now(),
+          body: '美緒の日記',
         ),
         Diary(
           id: 'd2',
@@ -150,16 +151,13 @@ void main() {
     );
 
     expect(find.text('今日はゼミの発表だった'), findsOneWidget);
-    expect(find.text('今日の日記を書くと読めます'), findsOneWidget);
+    expect(find.text('美緒の日記'), findsOneWidget);
     expect(find.text('図書館で勉強中'), findsOneWidget);
   });
 
   testWidgets('下の書き込みバーから、この日記帳に記録できる', (tester) async {
     await _openDiaryBook(tester);
 
-    // 今日を見ているので、今の時間の欄に、まだ記録していないほかの人を1行にまとめて出す。
-    // 自分は下のバーから記録するので、この欄には出さない。
-    expect(find.text('美緒・健太はまだ'), findsOneWidget);
     // 誰も記録していないので、白紙のページを出す。
     expect(find.text('今日のページはまだ白紙です'), findsOneWidget);
 
@@ -220,8 +218,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('昨日の記録'), findsOneWidget);
-    // 今日ではないので、今の時間の欄は出ない。
-    expect(find.text('美緒・健太はまだ'), findsNothing);
   });
 
   group('記録のリアクション', () {

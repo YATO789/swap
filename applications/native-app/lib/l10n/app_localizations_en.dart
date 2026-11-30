@@ -101,6 +101,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postHintDiary => 'Diary here!';
 
   @override
+  String get diaryBookYesterdayDiaryHint => 'Yesterday\'s diary too!';
+
+  @override
   String get confirmSheetIrreversible => 'This can\'t be undone';
 
   @override
@@ -448,26 +451,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String timelineNowHour(String time) {
-    return '$time · Now';
-  }
-
-  @override
-  String timelinePendingOne(String name) {
-    return '$name hasn\'t posted yet';
-  }
-
-  @override
-  String timelinePendingTwo(String first, String second) {
-    return '$first and $second haven\'t posted yet';
-  }
-
-  @override
-  String timelinePendingMany(String first, String second, int rest) {
-    return '$first, $second and $rest more haven\'t posted yet';
-  }
-
-  @override
   String get timelineBlankTitle => 'Today\'s page is still blank';
 
   @override
@@ -475,27 +458,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diarySectionUntitled => 'Untitled';
-
-  @override
-  String get diarySectionLockedPast =>
-      'You can\'t read this because you didn\'t write a diary that day';
-
-  @override
-  String get diarySectionLockedToday => 'Write today\'s diary to read it';
-
-  @override
-  String get diarySectionLockedYesterday =>
-      'Write yesterday\'s diary to read it';
-
-  @override
-  String diarySectionLockedSemantics(
-    String name,
-    String time,
-    String title,
-    String hint,
-  ) {
-    return '$name\'s diary ($time). $title. You can\'t read the body yet. $hint';
-  }
 
   @override
   String get calendarPreviousMonth => 'Previous month';
@@ -814,6 +776,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editorNoDiaryBook => 'Create a diary book to start writing';
 
   @override
+  String get editorAddPhoto => 'Add a photo';
+
+  @override
+  String get editorRemovePhoto => 'Remove photo';
+
+  @override
+  String get editorPickPhotoFailed => 'Couldn\'t load the photo';
+
+  @override
+  String get diaryPhotoSemantics => 'Diary photo';
+
+  @override
   String get settingsTitle => 'Settings';
 
   @override
@@ -850,22 +824,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPostHintDescription =>
-      'Adds handwritten notes to the input field and pen on Home';
+      'Adds handwritten notes to the input field and pen on Home and in diary books';
 
   @override
   String get settingsDiarySection => 'Diary';
-
-  @override
-  String get settingsDayStart => 'New day starts at';
-
-  @override
-  String get settingsDayStartDescription =>
-      'Posts and diary entries written before this count toward the previous day';
-
-  @override
-  String settingsDayStartValue(int hour) {
-    return '$hour:00 AM';
-  }
 
   @override
   String get settingsOtherSection => 'Other';

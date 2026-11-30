@@ -159,7 +159,7 @@ void main() {
     // 入力欄と表紙。
     expect(find.text('ゼミ'), findsNWidgets(2));
 
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(find.byType(BackButtonIcon));
     await tester.pumpAndSettle();
     expect(find.text('ゼミ'), findsOneWidget);
   });
@@ -202,7 +202,7 @@ void main() {
 
     await tester.enterText(find.byType(TextField), 'ゼミ');
     await tester.pump();
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(find.byType(BackButtonIcon));
     await tester.pumpAndSettle();
 
     expect(find.text('入力内容を破棄しますか？'), findsOneWidget);

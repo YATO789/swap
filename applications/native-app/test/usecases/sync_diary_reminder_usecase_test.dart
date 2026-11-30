@@ -89,7 +89,7 @@ void main() {
     expect(times.any((time) => diaryDateOf(time) == today), isFalse);
   });
 
-  test('朝4時より前の時刻は、その日の日記の分として暦の上では翌日に予約する', () async {
+  test('深夜の時刻も、その日の暦の日付で予約する', () async {
     final today = diaryToday();
     final times = await sync(
       time: const TimeOfDay(hour: 1, minute: 0),
@@ -98,8 +98,8 @@ void main() {
       },
     );
 
-    // 今日の日記は書いたので、明日の日記の分（暦では明後日の1時）から予約する。
-    expect(times.first, DateTime(today.year, today.month, today.day + 2, 1));
+    // 今日の日記は書いたので、明日の1時から予約する。
+    expect(times.first, DateTime(today.year, today.month, today.day + 1, 1));
     expect(times.any((time) => diaryDateOf(time) == today), isFalse);
   });
 }

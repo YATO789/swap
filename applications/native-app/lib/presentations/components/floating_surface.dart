@@ -43,7 +43,7 @@ class FloatingIconButton extends StatelessWidget {
     required this.icon,
   });
 
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final String tooltip;
   final Widget icon;
 
@@ -60,6 +60,7 @@ class FloatingIconButton extends StatelessWidget {
 }
 
 /// [FloatingSurface] の中に並べるアイコン。いくつか並べて1つの台にまとめるときに使う。
+/// [onPressed] が null なら押せない色で出す。
 class FloatingSurfaceIcon extends StatelessWidget {
   const FloatingSurfaceIcon({
     super.key,
@@ -68,20 +69,91 @@ class FloatingSurfaceIcon extends StatelessWidget {
     required this.icon,
   });
 
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final String tooltip;
   final Widget icon;
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return IconButton(
       onPressed: onPressed,
       tooltip: tooltip,
       style: IconButton.styleFrom(
         fixedSize: const Size(floatingButtonSize, floatingButtonSize),
-        foregroundColor: context.appColors.textPrimary,
+        foregroundColor: colors.textPrimary,
+        disabledForegroundColor: colors.disabled,
       ),
       icon: icon,
+    );
+  }
+}
+
+/// [FloatingSurface] に載せた、「保存」や「送る」などの文字のボタン。
+/// [busy] の間は押せないようにして、文字の代わりにくるくるを出す。
+/// [onPressed] が null なら押せない色で出す。
+class FloatingTextButton extends StatelessWidget {
+  const FloatingTextButton({
+    super.key,
+    required this.onPressed,
+    required this.label,
+    this.busy = false,
+  });
+
+  final VoidCallback? onPressed;
+  final String label;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    return FloatingSurface(
+      child: FloatingSurfaceText(
+        onPressed: onPressed,
+        label: label,
+        busy: busy,
+      ),
+    );
+  }
+}
+
+/// [FloatingSurface] の中に並べる文字のボタン。アイコンと並べて1つの台にまとめるときに使う。
+/// [busy] の間は押せないようにして、文字の代わりにくるくるを出す。
+class FloatingSurfaceText extends StatelessWidget {
+  const FloatingSurfaceText({
+    super.key,
+    required this.onPressed,
+    required this.label,
+    this.busy = false,
+  });
+
+  final VoidCallback? onPressed;
+  final String label;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+
+    return TextButton(
+      onPressed: busy ? null : onPressed,
+      style: TextButton.styleFrom(
+        minimumSize: const Size(floatingButtonSize, floatingButtonSize),
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        foregroundColor: colors.textPrimary,
+        disabledForegroundColor: colors.disabled,
+        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        shape: const StadiumBorder(),
+      ),
+      child: busy
+          ? SizedBox.square(
+              dimension: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: colors.textSecondary,
+              ),
+            )
+          : Text(label),
     );
   }
 }

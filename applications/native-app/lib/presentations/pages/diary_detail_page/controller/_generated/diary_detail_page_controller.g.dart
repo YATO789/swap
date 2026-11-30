@@ -59,7 +59,7 @@ final class DiaryDetailPageControllerProvider
 }
 
 String _$diaryDetailPageControllerHash() =>
-    r'89a90e07eb9dc945bc9289b167385466339131c1';
+    r'4bc04a37a04ec20c1de09413b380539f619cb9ad';
 
 /// 日記の詳細ページで、[diaryBookId] の日記帳の [date] の日記を読む。
 

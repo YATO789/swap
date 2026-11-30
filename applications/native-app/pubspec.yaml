@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.6.0+17
+version: 1.8.0+19
 
 environment:
   sdk: ^3.13.4
@@ -128,7 +128,8 @@ flutter:
   shaders:
     - shaders/page_curl.frag
 
-  # ホームの書き込みバーに添える手書きの説明に使う。日本語の文言の文字と ASCII だけに絞ってある。
+  # 書き込みバーに添える手書きの説明（ホームと、日記帳の昨日のページ）に使う。
+  # 日本語の文言（postHintShare・postHintDiary・diaryBookYesterdayDiaryHint）の文字と ASCII だけに絞ってある。
   # 日本語の文言を変えたら
   # pyftsubset Yomogi-Regular.ttf --text=<日本語の文言の文字> --unicodes=U+0020-007E,U+2019
   # で作り直す。

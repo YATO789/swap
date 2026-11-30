@@ -95,6 +95,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get postHintDiary => '日記はここ！';
 
   @override
+  String get diaryBookYesterdayDiaryHint => '昨日の日記まで書けるよ！';
+
+  @override
   String get confirmSheetIrreversible => 'この操作は取り消せません';
 
   @override
@@ -414,26 +417,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String timelineNowHour(String time) {
-    return '$time ・ いま';
-  }
-
-  @override
-  String timelinePendingOne(String name) {
-    return '$nameはまだ';
-  }
-
-  @override
-  String timelinePendingTwo(String first, String second) {
-    return '$first・$secondはまだ';
-  }
-
-  @override
-  String timelinePendingMany(String first, String second, int rest) {
-    return '$first・$second ほか$rest人はまだ';
-  }
-
-  @override
   String get timelineBlankTitle => '今日のページはまだ白紙です';
 
   @override
@@ -441,25 +424,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diarySectionUntitled => 'タイトルなし';
-
-  @override
-  String get diarySectionLockedPast => 'この日に日記を書いていないので読めません';
-
-  @override
-  String get diarySectionLockedToday => '今日の日記を書くと読めます';
-
-  @override
-  String get diarySectionLockedYesterday => '昨日の日記を書くと読めます';
-
-  @override
-  String diarySectionLockedSemantics(
-    String name,
-    String time,
-    String title,
-    String hint,
-  ) {
-    return '$nameの日記（$time）。$title。本文はまだ読めません。$hint';
-  }
 
   @override
   String get calendarPreviousMonth => '前の月';
@@ -729,6 +693,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get editorNoDiaryBook => '日記帳を作ると書けます';
 
   @override
+  String get editorAddPhoto => '写真を付ける';
+
+  @override
+  String get editorRemovePhoto => '写真を外す';
+
+  @override
+  String get editorPickPhotoFailed => '写真を読み込めませんでした';
+
+  @override
+  String get diaryPhotoSemantics => '日記の写真';
+
+  @override
   String get settingsTitle => '設定';
 
   @override
@@ -763,21 +739,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsPostHint => '書き込みバーの説明';
 
   @override
-  String get settingsPostHintDescription => 'ホームの入力欄とペンに、手書きの説明を添えます';
+  String get settingsPostHintDescription => 'ホームと日記帳の入力欄とペンに、手書きの説明を添えます';
 
   @override
   String get settingsDiarySection => '日記';
-
-  @override
-  String get settingsDayStart => '日付の切り替わり';
-
-  @override
-  String get settingsDayStartDescription => 'これより前に書いた記録や日記は前日の分になります';
-
-  @override
-  String settingsDayStartValue(int hour) {
-    return '朝$hour:00';
-  }
 
   @override
   String get settingsOtherSection => 'その他';

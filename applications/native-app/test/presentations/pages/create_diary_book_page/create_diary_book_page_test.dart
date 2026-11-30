@@ -143,7 +143,7 @@ void main() {
     expect(find.text('会社'), findsOneWidget);
   });
 
-  testWidgets('名前を入れたままキャンセルすると、破棄するか聞く', (tester) async {
+  testWidgets('名前を入れたまま閉じると、破棄するか聞く', (tester) async {
     await _pumpHome(tester);
 
     await tester.tap(find.text('日記帳を作る'));
@@ -151,7 +151,7 @@ void main() {
     await tester.enterText(find.byType(TextField), '大学');
     await tester.pump();
 
-    await tester.tap(find.text('キャンセル'));
+    await tester.tap(find.byType(CloseButtonIcon));
     await tester.pumpAndSettle();
     expect(find.text('入力内容を破棄しますか？'), findsOneWidget);
 

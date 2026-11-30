@@ -14,6 +14,9 @@ import '../../components/diary_book_icon.dart';
 import '../../components/diary_cover.dart';
 import '../../components/discard_guard.dart';
 import '../../components/emoji_sheet.dart';
+import '../../components/floating_surface.dart';
+import '../../components/floating_top_bar.dart';
+import '../../components/paper_title.dart';
 import '../../providers/diary_book_notifier.dart';
 import 'components/bar_button.dart';
 import 'components/color_palette.dart';
@@ -65,16 +68,25 @@ class CoverDecorationPage extends ConsumerWidget {
     // 入口でも止めているが、通知などから直接開いたときのためにここでも止める。
     if (!(diaryBook.coverDecoration?.isEditable ?? true)) {
       return Scaffold(
-        appBar: AppBar(title: Text(context.l10n.coverEditTitle)),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(
-              context.l10n.coverEditNeedsUpdate,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: context.appColors.textSecondary),
+        extendBodyBehindAppBar: true,
+        appBar: const FloatingTopBar(),
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PaperTitle(title: context.l10n.coverEditTitle),
+            Expanded(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    context.l10n.coverEditNeedsUpdate,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: context.appColors.textSecondary),
+                  ),
+                ),
+              ),
             ),
-          ),
+          ],
         ),
       );
     }
@@ -350,45 +362,42 @@ class _CoverEditor extends HookConsumerWidget {
     return DiscardGuard(
       // 保存中に戻ると確認が出てしまうので、保存が済むまでは書きかけとみなさない。
       dirty: isDirty && !saving,
+      // ほかのページと同じく、ボタンを浮かせ、タイトルはボタンの間に書く。
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(l10n.coverEditTitle),
-          actions: [
-            IconButton(
-              onPressed: history.value.isEmpty || saving ? null : undo,
-              tooltip: l10n.coverEditUndo,
-              icon: const Icon(Icons.undo),
-            ),
-            IconButton(
-              onPressed: future.value.isEmpty || saving ? null : redo,
-              tooltip: l10n.coverEditRedo,
-              icon: const Icon(Icons.redo),
-            ),
-            // 保存中は二度押しできないようにして、待っていることを見せる。
-            if (saving)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: SizedBox.square(
-                  dimension: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: colors.textSecondary,
-                  ),
+        extendBodyBehindAppBar: true,
+        appBar: FloatingTopBar(
+          trailing: FloatingSurface(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FloatingSurfaceIcon(
+                  onPressed: history.value.isEmpty || saving ? null : undo,
+                  tooltip: l10n.coverEditUndo,
+                  icon: const Icon(Icons.undo),
                 ),
-              )
-            else
-              TextButton(
-                onPressed: isDirty ? save : null,
-                child: Text(l10n.commonSave),
-              ),
-            const SizedBox(width: 8),
-          ],
+                FloatingSurfaceIcon(
+                  onPressed: future.value.isEmpty || saving ? null : redo,
+                  tooltip: l10n.coverEditRedo,
+                  icon: const Icon(Icons.redo),
+                ),
+                // 保存中は二度押しできないようにして、待っていることを見せる。
+                FloatingSurfaceText(
+                  onPressed: isDirty ? save : null,
+                  label: l10n.commonSave,
+                  busy: saving,
+                ),
+              ],
+            ),
+          ),
         ),
+        // 右のボタンが3つ並んで真ん中まで届くので、タイトルは書かず、ボタンの高さぶんだけあける。
         body: Column(
           children: [
+            SizedBox(height: MediaQuery.paddingOf(context).top),
             Expanded(
+              // 表紙のまわりも、ほかのページと同じ紙の色にする。
               child: ColoredBox(
-                color: colors.placeholder,
+                color: colors.surface,
                 // 表紙のまわりや、何も貼っていないところを押したら選ぶのをやめる。
                 child: GestureDetector(
                   onTap: () => selected.value = null,

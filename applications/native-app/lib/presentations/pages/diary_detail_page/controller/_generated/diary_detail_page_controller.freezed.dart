@@ -17,7 +17,7 @@ mixin _$DiaryDetailPageState implements DiagnosticableTreeMixin {
 
 /// 読める日記。自分の日記を先頭に、あとは書いた時刻の新しい順。この順にページをめくる。
  List<Diary> get diaries;/// 日記帳のメンバー。user id ごと。
- Map<String, DiaryBookMember> get members;/// 日記を書いた人ごとの、その日（朝4時区切り）の記録。古い順。
+ Map<String, DiaryBookMember> get members;/// 日記を書いた人ごとの、その日の記録。古い順。
  Map<String, List<TimelinePost>> get posts;
 /// Create a copy of DiaryDetailPageState
 /// with the given fields replaced by the non-null parameter values.
@@ -245,9 +245,9 @@ class _DiaryDetailPageState with DiagnosticableTreeMixin implements DiaryDetailP
   return EqualUnmodifiableMapView(_members);
 }
 
-/// 日記を書いた人ごとの、その日（朝4時区切り）の記録。古い順。
+/// 日記を書いた人ごとの、その日の記録。古い順。
  final  Map<String, List<TimelinePost>> _posts;
-/// 日記を書いた人ごとの、その日（朝4時区切り）の記録。古い順。
+/// 日記を書いた人ごとの、その日の記録。古い順。
 @override Map<String, List<TimelinePost>> get posts {
   if (_posts is EqualUnmodifiableMapView) return _posts;
   // ignore: implicit_dynamic_type

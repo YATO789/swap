@@ -151,7 +151,7 @@ class UpdateRoute extends GoRouteData with $UpdateRoute {
 class CreateDiaryBookRoute extends GoRouteData with $CreateDiaryBookRoute {
   const CreateDiaryBookRoute();
 
-  // 下から出てくるモーダルにして、キャンセルで閉じる。
+  // 下から出てくるモーダルにして、閉じるボタンで閉じる。
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) =>
       MaterialPage(

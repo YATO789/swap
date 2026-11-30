@@ -15,7 +15,6 @@ import 'package:swap/infrastructures/repositories/opened_notification_repository
 import 'package:swap/infrastructures/repositories/post_repository.dart';
 import 'package:swap/infrastructures/repositories/profile_repository.dart';
 import 'package:swap/l10n/l10n.dart';
-import 'package:swap/presentations/pages/diary_book_page/diary_book_page.dart';
 import 'package:swap/presentations/pages/diary_editor_page/diary_editor_page.dart';
 import 'package:swap/presentations/pages/router/router.dart';
 import 'package:swap/theme/app_theme.dart';
@@ -175,41 +174,5 @@ void main() {
     await tester.tap(find.text('破棄する'));
     await tester.pumpAndSettle();
     expect(find.byType(DiaryEditorPage), findsNothing);
-  });
-
-  testWidgets('伏せてある日記のカードから書くと、戻ったときにその日記が読める', (tester) async {
-    await _openHome(
-      tester,
-      diaryBooks: const [_university],
-      diaries: {
-        _university.id: [
-          Diary(
-            id: 'mio-diary',
-            authorId: 'mio',
-            date: today,
-            writtenAt: DateTime.now(),
-            title: '',
-            body: '美緒の日記',
-          ),
-        ],
-      },
-    );
-    await tester.tap(find.text('大学'));
-    await tester.pumpAndSettle();
-    expect(find.text('美緒の日記'), findsNothing);
-
-    await tester.tap(find.text('今日の日記を書くと読めます'));
-    await tester.pumpAndSettle();
-    // 1冊しかないので、日記帳は選べない。
-    expect(find.bySemanticsLabel('日記を書く日記帳: 大学'), findsOneWidget);
-
-    await tester.enterText(_bodyField, '自分の日記');
-    await tester.pump();
-    await tester.tap(find.text('投稿'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(DiaryBookPage), findsOneWidget);
-    expect(find.text('自分の日記'), findsOneWidget);
-    expect(find.text('美緒の日記'), findsOneWidget);
   });
 }
