@@ -18,6 +18,7 @@ class SettingsNotifier extends _$SettingsNotifier {
   Settings build() {
     return Settings(
       diaryBookPaged: _store.readDiaryBookPaged(),
+      pinnedDiaryBookIds: _store.readPinnedDiaryBookIds(),
       postHintVisible: _store.readPostHintVisible(),
       themeMode: _store.readThemeMode(),
       diaryReminderEnabled: _store.readDiaryReminderEnabled(),
@@ -29,6 +30,43 @@ class SettingsNotifier extends _$SettingsNotifier {
   Future<void> saveDiaryBookPaged(bool paged) async {
     state = state.copyWith(diaryBookPaged: paged);
     await _store.saveDiaryBookPaged(paged);
+  }
+
+  /// [diaryBookId] の日記帳をピン留めし、ピン留めしたものの先頭にして保存する。
+  /// [joinedDiaryBookIds] にない id は、抜けた日記帳なのでついでに消す。
+  Future<void> pinDiaryBook(
+    String diaryBookId,
+    Iterable<String> joinedDiaryBookIds,
+  ) {
+    return _savePinnedDiaryBookIds([
+      diaryBookId,
+      ...state.pinnedDiaryBookIds.where((id) => id != diaryBookId),
+    ], joinedDiaryBookIds);
+  }
+
+  /// [diaryBookId] の日記帳のピン留めを外して保存する。
+  /// [joinedDiaryBookIds] にない id は、抜けた日記帳なのでついでに消す。
+  Future<void> unpinDiaryBook(
+    String diaryBookId,
+    Iterable<String> joinedDiaryBookIds,
+  ) {
+    return _savePinnedDiaryBookIds([
+      for (final id in state.pinnedDiaryBookIds)
+        if (id != diaryBookId) id,
+    ], joinedDiaryBookIds);
+  }
+
+  Future<void> _savePinnedDiaryBookIds(
+    List<String> ids,
+    Iterable<String> joinedDiaryBookIds,
+  ) async {
+    final joined = joinedDiaryBookIds.toSet();
+    final pinned = [
+      for (final id in ids)
+        if (joined.contains(id)) id,
+    ];
+    state = state.copyWith(pinnedDiaryBookIds: pinned);
+    await _store.savePinnedDiaryBookIds(pinned);
   }
 
   /// 説明を出すかを [visible] にして保存する。

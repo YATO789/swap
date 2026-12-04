@@ -506,6 +506,18 @@ abstract class AppLocalizations {
   /// **'プロフィールと設定'**
   String get homeProfileAndSettings;
 
+  /// No description provided for @homeMenuPin.
+  ///
+  /// In ja, this message translates to:
+  /// **'ピン留めする'**
+  String get homeMenuPin;
+
+  /// No description provided for @homeMenuUnpin.
+  ///
+  /// In ja, this message translates to:
+  /// **'ピン留めを外す'**
+  String get homeMenuUnpin;
+
   /// No description provided for @homeMenuInfo.
   ///
   /// In ja, this message translates to:

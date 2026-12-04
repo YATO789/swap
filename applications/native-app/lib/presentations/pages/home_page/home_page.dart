@@ -43,7 +43,14 @@ class HomePage extends HookConsumerWidget {
     final colors = context.appColors;
     final l10n = context.l10n;
     final diaryBooksState = ref.watch(diaryBookProvider);
-    final diaryBooks = diaryBooksState.value ?? const <DiaryBook>[];
+    final joinedDiaryBooks = diaryBooksState.value ?? const <DiaryBook>[];
+    final pinnedIds = ref.watch(
+      settingsProvider.select((settings) => settings.pinnedDiaryBookIds),
+    );
+    final diaryBooks = useMemoized(
+      () => _pinnedFirst(joinedDiaryBooks, pinnedIds),
+      [joinedDiaryBooks, pinnedIds],
+    );
     final profile = ref.watch(profileProvider).value;
     final showPostHint = ref.watch(
       settingsProvider.select((settings) => settings.postHintVisible),
@@ -109,12 +116,39 @@ class HomePage extends HookConsumerWidget {
         ).push<void>(context);
     void openFromCover(DiaryBook diaryBook, Rect coverRect) =>
         openDiaryBook(diaryBook, coverRect: coverRect);
+    // ピン留めしたら一番上に来るので、一番上まで戻してピン留めした日記帳を見せる。
+    final gridController = useScrollController();
+    final pageController = usePageController();
+    void scrollToTop() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        const duration = Duration(milliseconds: 300);
+        const curve = Curves.easeOutCubic;
+        if (gridController.hasClients) {
+          gridController.animateTo(0, duration: duration, curve: curve);
+        }
+        if (pageController.hasClients) {
+          pageController.animateToPage(0, duration: duration, curve: curve);
+        }
+      });
+    }
+
     // 表紙を長押ししたら、日記帳を開かずに、その日記帳でできることを選ばせる。
     Future<void> openMenu(DiaryBook diaryBook) async {
       HapticFeedback.mediumImpact();
-      final action = await showDiaryBookMenuSheet(context, diaryBook);
+      final action = await showDiaryBookMenuSheet(
+        context,
+        diaryBook,
+        pinned: pinnedIds.contains(diaryBook.id),
+      );
       if (!context.mounted) return;
+      final settings = ref.read(settingsProvider.notifier);
+      final joinedIds = joinedDiaryBooks.map((joined) => joined.id);
       switch (action) {
+        case DiaryBookMenuAction.pin:
+          settings.pinDiaryBook(diaryBook.id, joinedIds);
+          scrollToTop();
+        case DiaryBookMenuAction.unpin:
+          settings.unpinDiaryBook(diaryBook.id, joinedIds);
         case DiaryBookMenuAction.info:
           DiaryBookInfoRoute(id: diaryBook.id).push<void>(context);
         case DiaryBookMenuAction.invite:
@@ -250,12 +284,14 @@ class HomePage extends HookConsumerWidget {
             edgeOffset: MediaQuery.paddingOf(context).top,
             child: paged
                 ? _DiaryBookPager(
+                    controller: pageController,
                     diaryBooks: diaryBooks,
                     onTap: openFromCover,
                     onLongPress: openMenu,
                     onAdd: addDiaryBook,
                   )
                 : _DiaryBookGrid(
+                    controller: gridController,
                     diaryBooks: diaryBooks,
                     onTap: openFromCover,
                     onLongPress: openMenu,
@@ -302,15 +338,31 @@ class HomePage extends HookConsumerWidget {
   }
 }
 
+/// [diaryBooks] のうちピン留めしたものを、[pinnedIds] の順で先に並べる。
+/// ほかは [diaryBooks] の順のまま、その後ろに並べる。
+List<DiaryBook> _pinnedFirst(
+  List<DiaryBook> diaryBooks,
+  List<String> pinnedIds,
+) {
+  final byId = {for (final diaryBook in diaryBooks) diaryBook.id: diaryBook};
+  return [
+    for (final id in pinnedIds) ?byId[id],
+    for (final diaryBook in diaryBooks)
+      if (!pinnedIds.contains(diaryBook.id)) diaryBook,
+  ];
+}
+
 /// 日記帳の表紙を横2列に大きく並べ、最後に追加ボタンを置く。
 class _DiaryBookGrid extends StatelessWidget {
   const _DiaryBookGrid({
+    required this.controller,
     required this.diaryBooks,
     required this.onTap,
     required this.onLongPress,
     required this.onAdd,
   });
 
+  final ScrollController controller;
   final List<DiaryBook> diaryBooks;
   final void Function(DiaryBook diaryBook, Rect coverRect) onTap;
   final ValueChanged<DiaryBook> onLongPress;
@@ -328,6 +380,7 @@ class _DiaryBookGrid extends StatelessWidget {
             (constraints.maxWidth - _padding * 2 - _crossSpacing) / 2;
 
         return GridView.builder(
+          controller: controller,
           // 日記帳が少なくて画面に収まっても、引っ張って読み直せるようにする。
           physics: const AlwaysScrollableScrollPhysics(),
           // 下の書き込みバーに隠れないよう、バーの高さぶん下をあける。
@@ -365,12 +418,14 @@ class _DiaryBookGrid extends StatelessWidget {
 /// 日記帳を1冊ずつ画面いっぱいに出し、縦にスワイプして切り替える。最後のページは追加ボタン。
 class _DiaryBookPager extends HookWidget {
   const _DiaryBookPager({
+    required this.controller,
     required this.diaryBooks,
     required this.onTap,
     required this.onLongPress,
     required this.onAdd,
   });
 
+  final PageController controller;
   final List<DiaryBook> diaryBooks;
   final void Function(DiaryBook diaryBook, Rect coverRect) onTap;
   final ValueChanged<DiaryBook> onLongPress;
@@ -381,7 +436,6 @@ class _DiaryBookPager extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = usePageController();
     final page = useState(0);
     // 日記帳が減って、見ていたページがなくなったら最後のページにする。
     final pageCount = diaryBooks.length + 1;

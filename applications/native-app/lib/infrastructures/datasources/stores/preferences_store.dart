@@ -6,6 +6,7 @@ part '_generated/preferences_store.g.dart';
 
 const diaryBookPagedKey = 'diary_book_paged';
 const postDiaryBookIdsKey = 'post_diary_book_ids';
+const pinnedDiaryBookIdsKey = 'pinned_diary_book_ids';
 const postHintVisibleKey = 'post_hint_visible';
 const themeModeKey = 'theme_mode';
 const updateSkippedAtKey = 'update_skipped_at';
@@ -33,6 +34,7 @@ class PreferencesStore {
   static const keys = {
     diaryBookPagedKey,
     postDiaryBookIdsKey,
+    pinnedDiaryBookIdsKey,
     postHintVisibleKey,
     themeModeKey,
     updateSkippedAtKey,
@@ -59,6 +61,16 @@ class PreferencesStore {
 
   Future<void> savePostDiaryBookIds(Set<String> diaryBookIds) {
     return _preferences.setStringList(postDiaryBookIdsKey, [...diaryBookIds]);
+  }
+
+  /// ホームの一覧の上に固定する日記帳の id。新しくピン留めしたものから順に並ぶ。
+  /// まだピン留めしたことがなければ空。
+  List<String> readPinnedDiaryBookIds() {
+    return _preferences.getStringList(pinnedDiaryBookIdsKey) ?? const [];
+  }
+
+  Future<void> savePinnedDiaryBookIds(List<String> diaryBookIds) {
+    return _preferences.setStringList(pinnedDiaryBookIdsKey, diaryBookIds);
   }
 
   /// ホームの書き込みバーに手書きの説明を出すか。まだ切り替えたことがなければ出す。

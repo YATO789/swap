@@ -252,6 +252,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeProfileAndSettings => 'Profile and settings';
 
   @override
+  String get homeMenuPin => 'Pin';
+
+  @override
+  String get homeMenuUnpin => 'Unpin';
+
+  @override
   String get homeMenuInfo => 'Diary book info';
 
   @override
