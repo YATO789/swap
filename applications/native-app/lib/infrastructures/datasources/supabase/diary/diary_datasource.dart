@@ -16,7 +16,6 @@ class DiaryDatasource {
   final SupabaseClient _client;
 
   /// [diaryBookId] の日記帳に書かれた [date] の日記を、書いた時刻の新しい順に返す。
-  /// 本文（diary_contents）も一緒に返る。
   Future<List<DiaryResponse>> fetchOn(String diaryBookId, DateTime date) async {
     final rows = await _client
         .from('diaries')
@@ -91,7 +90,7 @@ class DiaryDatasource {
         .inFilter('id', diaryIds);
   }
 
-  /// 自分の日記を消す。本文（diary_contents）も一緒に消える。
+  /// 自分の日記を消す。
   Future<void> delete(String diaryId) async {
     await _client.from('diaries').delete().eq('id', diaryId);
   }
@@ -113,8 +112,8 @@ class DiaryDatasource {
   }
 
   static const _columns =
-      'id, diary_book_id, author_id, date, written_at, title, photo_path, '
-      'diary_contents(body), diary_reactions(user_id, emoji, created_at)';
+      'id, diary_book_id, author_id, date, written_at, title, body, photo_path, '
+      'diary_reactions(user_id, emoji, created_at)';
 
   String _toDateString(DateTime date) =>
       '${date.year.toString().padLeft(4, '0')}-'

@@ -275,6 +275,64 @@ void main() {
     expect(find.text('日記帳 university'), findsNothing);
   });
 
+  testWidgets('ピン留めした日記帳を一番上に並べ、外すと作った順に戻す', (tester) async {
+    final store = FakePreferencesStore(diaryBookPaged: false);
+    await tester.pumpApp(
+      const HomePage(),
+      overrides: _overrides(_diaryBooks),
+      preferencesStore: store,
+    );
+    await tester.pumpAndSettle();
+
+    double coverX(String name) {
+      return tester.getTopLeft(find.text(name)).dx;
+    }
+
+    expect(coverX('大学'), lessThan(coverX('会社')));
+
+    await tester.longPress(find.text('会社'));
+    await tester.pumpAndSettle();
+    expect(find.text('ピン留めを外す'), findsNothing);
+    await tester.tap(find.text('ピン留めする'));
+    await tester.pumpAndSettle();
+
+    expect(coverX('会社'), lessThan(coverX('大学')));
+    expect(store.pinnedDiaryBookIds, ['company']);
+
+    await tester.longPress(find.text('会社'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ピン留めを外す'));
+    await tester.pumpAndSettle();
+
+    expect(coverX('大学'), lessThan(coverX('会社')));
+    expect(store.pinnedDiaryBookIds, isEmpty);
+  });
+
+  testWidgets('あとからピン留めしたものほど上に並べ、抜けた日記帳の id は無視する', (tester) async {
+    final store = FakePreferencesStore(
+      diaryBookPaged: false,
+      pinnedDiaryBookIds: ['left', 'university'],
+    );
+    await tester.pumpApp(
+      const HomePage(),
+      overrides: _overrides(_diaryBooks),
+      preferencesStore: store,
+    );
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.text('会社'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ピン留めする'));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getTopLeft(find.text('会社')).dx,
+      lessThan(tester.getTopLeft(find.text('大学')).dx),
+    );
+    // 一覧にない id は、ピン留めするついでに消す。
+    expect(store.pinnedDiaryBookIds, ['company', 'university']);
+  });
+
   testWidgets('記録の通知をタップすると、その日記帳を開く', (tester) async {
     final notifications = FakeOpenedNotificationRepository();
     await _pumpHomeWithRouter(tester, notifications);

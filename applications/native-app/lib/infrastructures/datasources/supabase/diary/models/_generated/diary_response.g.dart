@@ -16,12 +16,8 @@ _DiaryResponse _$DiaryResponseFromJson(Map<String, dynamic> json) =>
         json['written_at'] as String,
       ),
       title: json['title'] as String,
+      body: json['body'] as String,
       photoPath: json['photo_path'] as String?,
-      content: json['diary_contents'] == null
-          ? null
-          : DiaryContentResponse.fromJson(
-              json['diary_contents'] as Map<String, dynamic>,
-            ),
       diaryReactions:
           (json['diary_reactions'] as List<dynamic>?)
               ?.map(
@@ -40,18 +36,10 @@ Map<String, dynamic> _$DiaryResponseToJson(_DiaryResponse instance) =>
       'date': instance.date.toIso8601String(),
       'written_at': const LocalDateTimeConverter().toJson(instance.writtenAt),
       'title': instance.title,
+      'body': instance.body,
       'photo_path': instance.photoPath,
-      'diary_contents': instance.content,
       'diary_reactions': instance.diaryReactions,
     };
-
-_DiaryContentResponse _$DiaryContentResponseFromJson(
-  Map<String, dynamic> json,
-) => _DiaryContentResponse(body: json['body'] as String);
-
-Map<String, dynamic> _$DiaryContentResponseToJson(
-  _DiaryContentResponse instance,
-) => <String, dynamic>{'body': instance.body};
 
 _DiaryReactionResponse _$DiaryReactionResponseFromJson(
   Map<String, dynamic> json,

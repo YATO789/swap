@@ -241,6 +241,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeProfileAndSettings => 'プロフィールと設定';
 
   @override
+  String get homeMenuPin => 'ピン留めする';
+
+  @override
+  String get homeMenuUnpin => 'ピン留めを外す';
+
+  @override
   String get homeMenuInfo => '日記帳の情報';
 
   @override

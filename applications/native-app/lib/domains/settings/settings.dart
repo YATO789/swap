@@ -11,6 +11,9 @@ abstract class Settings with _$Settings {
     /// false なら表紙を横2列のグリッドで並べる。
     required bool diaryBookPaged,
 
+    /// ホームの一覧の上に固定する日記帳の id。新しくピン留めしたものから順に並ぶ。
+    required List<String> pinnedDiaryBookIds,
+
     /// ホームの書き込みバーに手書きの説明を出すか。
     required bool postHintVisible,
 

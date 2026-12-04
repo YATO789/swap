@@ -185,6 +185,8 @@
   "homeRefreshFailed": "日記帳を読み込めませんでした。もう一度お試しください",
   "homeAddDiaryBook": "日記帳を追加",
   "homeProfileAndSettings": "プロフィールと設定",
+  "homeMenuPin": "ピン留めする",
+  "homeMenuUnpin": "ピン留めを外す",
   "homeMenuInfo": "日記帳の情報",
   "homeMenuInvite": "友達を招待する",
   "homeMenuDecorate": "表紙をデコる",

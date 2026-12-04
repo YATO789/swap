@@ -4,7 +4,7 @@ import 'package:swap/utils/local_date_time_converter.dart';
 part '_generated/diary_response.freezed.dart';
 part '_generated/diary_response.g.dart';
 
-/// diaries の1行（タイトルを含む）に、本文（diary_contents）を付けたもの。
+/// diaries の1行（タイトルと本文を含む）に、リアクションを付けたもの。
 @freezed
 abstract class DiaryResponse with _$DiaryResponse {
   const factory DiaryResponse({
@@ -17,11 +17,10 @@ abstract class DiaryResponse with _$DiaryResponse {
     /// 空ならタイトルなし。
     required String title,
 
+    required String body,
+
     /// 写真の R2 の中のパス。写真がなければ null。
     String? photoPath,
-
-    /// diary_id が主キーなので1対1になる。本文の行がなければ null。
-    @JsonKey(name: 'diary_contents') DiaryContentResponse? content,
 
     /// 付いたリアクション。
     @Default([]) List<DiaryReactionResponse> diaryReactions,
@@ -29,16 +28,6 @@ abstract class DiaryResponse with _$DiaryResponse {
 
   factory DiaryResponse.fromJson(Map<String, dynamic> json) =>
       _$DiaryResponseFromJson(json);
-}
-
-/// diary_contents の1行。
-@freezed
-abstract class DiaryContentResponse with _$DiaryContentResponse {
-  const factory DiaryContentResponse({required String body}) =
-      _DiaryContentResponse;
-
-  factory DiaryContentResponse.fromJson(Map<String, dynamic> json) =>
-      _$DiaryContentResponseFromJson(json);
 }
 
 /// diary_reactions の1行。

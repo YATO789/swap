@@ -45,6 +45,7 @@ DiaryResponse _response(String id, {String? photoPath}) {
     date: DateTime(2026, 11, 21),
     writtenAt: DateTime(2026, 11, 21, 21),
     title: '',
+    body: '本文',
     photoPath: photoPath,
   );
 }

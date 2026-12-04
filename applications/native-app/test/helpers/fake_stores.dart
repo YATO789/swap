@@ -6,6 +6,7 @@ class FakePreferencesStore implements PreferencesStore {
   FakePreferencesStore({
     this.diaryBookPaged = true,
     Set<String>? postDiaryBookIds,
+    this.pinnedDiaryBookIds = const [],
     this.postHintVisible = true,
     this.themeMode = ThemeMode.system,
     this.updateSkippedAt,
@@ -19,6 +20,7 @@ class FakePreferencesStore implements PreferencesStore {
   TimeOfDay diaryReminderTime;
   bool notificationPermissionSkipped;
   Set<String> postDiaryBookIds;
+  List<String> pinnedDiaryBookIds;
   bool postHintVisible;
   ThemeMode themeMode;
   DateTime? updateSkippedAt;
@@ -37,6 +39,14 @@ class FakePreferencesStore implements PreferencesStore {
   @override
   Future<void> savePostDiaryBookIds(Set<String> diaryBookIds) async {
     postDiaryBookIds = diaryBookIds;
+  }
+
+  @override
+  List<String> readPinnedDiaryBookIds() => pinnedDiaryBookIds;
+
+  @override
+  Future<void> savePinnedDiaryBookIds(List<String> diaryBookIds) async {
+    pinnedDiaryBookIds = diaryBookIds;
   }
 
   @override

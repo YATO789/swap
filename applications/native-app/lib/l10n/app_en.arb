@@ -67,6 +67,8 @@
   "homeRefreshFailed": "Couldn't load diary books. Please try again.",
   "homeAddDiaryBook": "Add diary book",
   "homeProfileAndSettings": "Profile and settings",
+  "homeMenuPin": "Pin",
+  "homeMenuUnpin": "Unpin",
   "homeMenuInfo": "Diary book info",
   "homeMenuInvite": "Invite friends",
   "homeMenuDecorate": "Decorate the cover",
