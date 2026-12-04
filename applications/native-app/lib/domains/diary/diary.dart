@@ -33,7 +33,7 @@ abstract class Diary with _$Diary {
   }
 }
 
-/// 日記のタイトルと本文の最大文字数。DB の diary_contents の制約と合わせる。
+/// 日記のタイトルと本文の最大文字数。DB の diaries の制約と合わせる。
 const maxDiaryTitleLength = 40;
 const maxDiaryBodyLength = 1000;
 

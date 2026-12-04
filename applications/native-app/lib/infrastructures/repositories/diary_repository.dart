@@ -128,7 +128,7 @@ class DiaryRepository {
       date: response.date,
       writtenAt: response.writtenAt,
       title: response.title,
-      body: response.content?.body ?? '',
+      body: response.body,
       photoPath: response.photoPath,
       photoUrl: photoUrl,
       reactions: [
