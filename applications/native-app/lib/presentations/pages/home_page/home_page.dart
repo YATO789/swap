@@ -26,6 +26,7 @@ import '../../components/invite_sheet.dart';
 import 'components/join_diary_book_sheet/join_diary_book_sheet.dart';
 import 'components/post_hint.dart';
 import 'components/update_sheet.dart';
+import '../diary_book_page/controller/diary_book_page_controller.dart';
 import 'controller/home_page_controller.dart';
 import '../../components/diary_cover.dart';
 import '../../components/post_button.dart';
@@ -168,6 +169,9 @@ class HomePage extends HookConsumerWidget {
           .openedDiaryBookIds()
           .listen((diaryBookId) {
             if (!context.mounted) return;
+            // その日記帳をもう開いていると、読み込んだ内容が残っていて通知の中身が出ないので、読み直させる。
+            // 読み直している間も、今の内容を出したままにする。
+            ref.invalidate(diaryBookPageControllerProvider);
             final route = DiaryBookRoute(id: diaryBookId);
             // もうその日記帳を一番上に開いていれば、同じページを重ねない。
             if (GoRouter.of(context).state.uri.path == route.location) return;
