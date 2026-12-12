@@ -49,7 +49,9 @@ async function unclaim(diaryId: string) {
 async function notify(diaryId: string) {
   const { data: diary, error: diaryError } = await supabase
     .from("diaries")
-    .select("author_id, diary_book_id, profiles(display_name)")
+    // diaries と profiles は、書いた人（author_id）のほかに diary_reactions なども通してつながっているので、
+    // どのつながりで読むかを外部キーの名前で決める。決めないと PostgREST が選べずに失敗する（PGRST201）。
+    .select("author_id, diary_book_id, profiles!diaries_author_id_fkey(display_name)")
     .eq("id", diaryId)
     // DB の型を生成していないと、多対一の profiles も配列として型が付くので、実際の形を書く。
     .single<{
