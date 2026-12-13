@@ -13,6 +13,7 @@ class FakePreferencesStore implements PreferencesStore {
     this.notificationPermissionSkipped = false,
     this.diaryReminderEnabled = true,
     this.diaryReminderTime = const TimeOfDay(hour: 21, minute: 0),
+    this.diaryWrittenCount = 0,
   }) : postDiaryBookIds = postDiaryBookIds ?? {};
 
   bool diaryBookPaged;
@@ -24,6 +25,7 @@ class FakePreferencesStore implements PreferencesStore {
   bool postHintVisible;
   ThemeMode themeMode;
   DateTime? updateSkippedAt;
+  int diaryWrittenCount;
 
   @override
   bool readDiaryBookPaged() => diaryBookPaged;
@@ -95,5 +97,13 @@ class FakePreferencesStore implements PreferencesStore {
   @override
   Future<void> saveDiaryReminderTime(TimeOfDay time) async {
     diaryReminderTime = time;
+  }
+
+  @override
+  int readDiaryWrittenCount() => diaryWrittenCount;
+
+  @override
+  Future<void> saveDiaryWrittenCount(int count) async {
+    diaryWrittenCount = count;
   }
 }

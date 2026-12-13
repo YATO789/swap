@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../domains/diary/diary.dart';
 import '../../../../domains/post/timeline_post.dart';
+import '../../../../infrastructures/repositories/app_review_repository.dart';
 import '../../../../infrastructures/repositories/diary_repository.dart';
 import '../../../../infrastructures/repositories/post_repository.dart';
 import '../../../../usecases/save_diary_usecase.dart';
@@ -69,6 +72,15 @@ class DiaryEditorPageController extends _$DiaryEditorPageController {
       );
       // 今日の日記を書いたら、今日のリマインダーを出さないようにする。
       ref.read(diaryReminderProvider.notifier).sync();
+      // ページを閉じるのを待たせないよう、待たない。レビューを頼めなくても、書けたことは変わらない。
+      unawaited(
+        ref
+            .read(appReviewRepositoryProvider)
+            .countDiaryWritten()
+            .catchError((Object error) {
+              debugPrint('レビューを頼めませんでした: $error');
+            }),
+      );
       return true;
     } catch (error, stackTrace) {
       debugPrint('日記を書けませんでした: $error\n$stackTrace');

@@ -13,6 +13,7 @@ const updateSkippedAtKey = 'update_skipped_at';
 const notificationPermissionSkippedKey = 'notification_permission_skipped';
 const diaryReminderEnabledKey = 'diary_reminder_enabled';
 const diaryReminderMinutesKey = 'diary_reminder_minutes';
+const diaryWrittenCountKey = 'diary_written_count';
 
 /// 端末に保存する値の読み書きに使う SharedPreferences。
 /// 読み込みを待ってから使いたいので、main で作ったものに差し替える。
@@ -41,6 +42,7 @@ class PreferencesStore {
     notificationPermissionSkippedKey,
     diaryReminderEnabledKey,
     diaryReminderMinutesKey,
+    diaryWrittenCountKey,
   };
 
   final SharedPreferencesWithCache _preferences;
@@ -135,5 +137,14 @@ class PreferencesStore {
       diaryReminderMinutesKey,
       time.hour * 60 + time.minute,
     );
+  }
+
+  /// この端末で日記を書いた（保存した）回数。まだ書いたことがなければ 0。
+  int readDiaryWrittenCount() {
+    return _preferences.getInt(diaryWrittenCountKey) ?? 0;
+  }
+
+  Future<void> saveDiaryWrittenCount(int count) {
+    return _preferences.setInt(diaryWrittenCountKey, count);
   }
 }
