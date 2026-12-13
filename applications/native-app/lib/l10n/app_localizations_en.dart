@@ -1206,4 +1206,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diaryReminderBody => 'How was your day? Write it in your diary';
+
+  @override
+  String get debugTitle => 'Debug';
+
+  @override
+  String get debugDiaryWrittenCount => 'Diaries Written';
+
+  @override
+  String debugDiaryWrittenCountDescription(int count, int next) {
+    return 'Currently $count. A review is requested when diary $next is written.';
+  }
 }

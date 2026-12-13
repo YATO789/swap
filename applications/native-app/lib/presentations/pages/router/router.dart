@@ -9,6 +9,7 @@ import 'package:swap/presentations/providers/profile_notifier.dart';
 
 import '../cover_decoration_page/cover_decoration_page.dart';
 import '../create_diary_book_page/create_diary_book_page.dart';
+import '../debug_page/debug_page.dart';
 import '../diary_book_info_page/diary_book_info_page.dart';
 import '../diary_book_page/diary_book_page.dart';
 import '../diary_detail_page/diary_detail_page.dart';
@@ -44,12 +45,16 @@ GoRouter router(Ref ref) {
   final splash = const SplashRoute().location;
   final onboarding = const OnboardingRoute().location;
   final update = const UpdateRoute().location;
+  final debug = const DebugRoute().location;
 
   final router = GoRouter(
     initialLocation: home,
     refreshListenable: refresh,
     redirect: (_, state) {
       String? goTo(String path) => state.matchedLocation == path ? null : path;
+
+      // デバッグページは、サインインの前でも開けるようにする。
+      if (state.matchedLocation == debug) return null;
 
       // 確かめている間や確かめられなかったときは、使えるままにする。
       if (ref.read(appUpdateProvider).value?.level == AppUpdateLevel.required) {
@@ -290,6 +295,17 @@ class FeedbackRoute extends GoRouteData with $FeedbackRoute {
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) {
     return _materialPage(state, const FeedbackPage());
+  }
+}
+
+/// 開発中だけ出るリボンから開く、デバッグ用のページ。
+@TypedGoRoute<DebugRoute>(path: '/debug')
+class DebugRoute extends GoRouteData with $DebugRoute {
+  const DebugRoute();
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return _materialPage(state, const DebugPage());
   }
 }
 

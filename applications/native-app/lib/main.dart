@@ -13,6 +13,7 @@ import 'firebase_options_prod.dart' as prod;
 import 'infrastructures/datasources/stores/preferences_store.dart';
 import 'presentations/providers/settings_notifier.dart';
 import 'l10n/l10n.dart';
+import 'presentations/pages/debug_page/components/debug_ribbon.dart';
 import 'presentations/pages/router/router.dart';
 import 'theme/app_theme.dart';
 
@@ -72,8 +73,23 @@ class MyApp extends HookConsumerWidget {
       return subscription.close;
     }, const []);
 
+    final router = ref.watch(routerProvider);
+
+    void openDebugPage() {
+      final debug = const DebugRoute().location;
+      // 開いているときに重ねて開かない。
+      if (router.state.matchedLocation == debug) return;
+      router.push(debug);
+    }
+
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
+      // 開発中だけ、右下のリボンからデバッグページを開けるようにする。
+      builder: (context, child) {
+        final app = child ?? const SizedBox.shrink();
+        if (!kDebugMode) return app;
+        return DebugRibbon(onTap: openDebugPage, child: app);
+      },
       theme: buildLightTheme(),
       darkTheme: buildDarkTheme(),
       themeMode: ref.watch(
@@ -84,7 +100,7 @@ class MyApp extends HookConsumerWidget {
       // 端末の言語に合わせる。英語と日本語以外は、先頭の英語になる。
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      routerConfig: ref.watch(routerProvider),
+      routerConfig: router,
     );
   }
 }

@@ -895,5 +895,22 @@
   "diaryReminderBody": "今日はどんな一日だった？日記を書こう",
   "@diaryReminderBody": {
     "description": "毎日決まった時刻に出す、日記を書くよう知らせる通知の本文"
+  },
+  "debugTitle": "デバッグ",
+  "@debugTitle": {
+    "description": "開発中だけ出るリボンから開く、デバッグ用のページのタイトル"
+  },
+  "debugDiaryWrittenCount": "日記を書いた回数",
+  "debugDiaryWrittenCountDescription": "今は{count}回。{next}回目を書いたときにレビューを頼みます",
+  "@debugDiaryWrittenCountDescription": {
+    "description": "デバッグページの、この端末で日記を書いた回数の説明。next は次にレビューのシートを出す回数",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "next": {
+        "type": "int"
+      }
+    }
   }
 }

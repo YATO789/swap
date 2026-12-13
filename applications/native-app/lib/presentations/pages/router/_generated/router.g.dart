@@ -20,6 +20,7 @@ List<RouteBase> get $appRoutes => [
   $diaryEditorRoute,
   $myPageRoute,
   $feedbackRoute,
+  $debugRoute,
 ];
 
 RouteBase get $homeRoute => GoRouteData.$route(
@@ -428,6 +429,32 @@ mixin $FeedbackRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
+RouteBase get $debugRoute => GoRouteData.$route(
+  path: '/debug',
+  hasOverriddenOnExit: false,
+  factory: $DebugRoute._fromState,
+);
+
+mixin $DebugRoute on GoRouteData {
+  static DebugRoute _fromState(GoRouterState state) => const DebugRoute();
+
+  @override
+  String get location => GoRouteData.$location('/debug');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
 // **************************************************************************
 // RiverpodGenerator
 // **************************************************************************
@@ -474,7 +501,7 @@ final class RouterProvider
   }
 }
 
-String _$routerHash() => r'e81a6c0472f4111cb4cba9f271e32cf13df389fd';
+String _$routerHash() => r'458802e34412fdf52193492cef0e6ca320feb4a4';
 
 /// 起動直後の画面を消して、最初の画面を見せてよいか。
 

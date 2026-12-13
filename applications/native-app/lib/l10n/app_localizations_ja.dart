@@ -1110,4 +1110,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diaryReminderBody => '今日はどんな一日だった？日記を書こう';
+
+  @override
+  String get debugTitle => 'デバッグ';
+
+  @override
+  String get debugDiaryWrittenCount => '日記を書いた回数';
+
+  @override
+  String debugDiaryWrittenCountDescription(int count, int next) {
+    return '今は$count回。$next回目を書いたときにレビューを頼みます';
+  }
 }

@@ -332,5 +332,8 @@
   "settingsDiaryReminderTime": "Remind me at",
   "settingsNotificationDenied": "Notifications are off. Allow them in your device settings.",
   "settingsOpenDeviceSettings": "Open Settings",
-  "diaryReminderBody": "How was your day? Write it in your diary"
+  "diaryReminderBody": "How was your day? Write it in your diary",
+  "debugTitle": "Debug",
+  "debugDiaryWrittenCount": "Diaries Written",
+  "debugDiaryWrittenCountDescription": "Currently {count}. A review is requested when diary {next} is written."
 }

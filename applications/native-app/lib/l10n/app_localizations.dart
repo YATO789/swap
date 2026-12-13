@@ -2065,6 +2065,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'今日はどんな一日だった？日記を書こう'**
   String get diaryReminderBody;
+
+  /// 開発中だけ出るリボンから開く、デバッグ用のページのタイトル
+  ///
+  /// In ja, this message translates to:
+  /// **'デバッグ'**
+  String get debugTitle;
+
+  /// No description provided for @debugDiaryWrittenCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'日記を書いた回数'**
+  String get debugDiaryWrittenCount;
+
+  /// デバッグページの、この端末で日記を書いた回数の説明。next は次にレビューのシートを出す回数
+  ///
+  /// In ja, this message translates to:
+  /// **'今は{count}回。{next}回目を書いたときにレビューを頼みます'**
+  String debugDiaryWrittenCountDescription(int count, int next);
 }
 
 class _AppLocalizationsDelegate
